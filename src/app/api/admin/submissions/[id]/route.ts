@@ -7,6 +7,8 @@ import {
 } from '@/lib/firebase-admin';
 import { verifyFetchMetadata } from '@/lib/security';
 
+export const runtime = 'nodejs';
+
 export async function DELETE(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }

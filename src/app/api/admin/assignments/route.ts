@@ -16,6 +16,8 @@ import {
 import { sanitizeText, verifyFetchMetadata } from '@/lib/security';
 import type { AssignmentRecord } from '@/types/exam';
 
+export const runtime = 'nodejs';
+
 const CreateAssignmentSchema = z.object({
   mode: z.enum(['exam', 'chapter']),
   title: z.string().min(3).max(120),

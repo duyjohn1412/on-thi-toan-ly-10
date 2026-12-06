@@ -8,6 +8,8 @@ import {
 } from '@/lib/firebase-admin';
 import { verifyFetchMetadata } from '@/lib/security';
 
+export const runtime = 'nodejs';
+
 const PatchAssignmentSchema = z.object({
   isActive: z.boolean().optional(),
   showSolutionsAfterSubmit: z.boolean().optional(),

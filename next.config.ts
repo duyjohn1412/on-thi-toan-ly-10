@@ -28,6 +28,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: [
+    'firebase-admin',
+    '@google-cloud/firestore',
+    '@grpc/grpc-js',
+    'google-gax',
+  ],
   turbopack: {
     rules: {
       '*.css': {

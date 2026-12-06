@@ -8,6 +8,8 @@ import {
 } from '@/lib/firebase-admin';
 import type { GradedQuestionResult, SubmissionRecord } from '@/types/exam';
 
+export const runtime = 'nodejs';
+
 function enrichQuestionResult(qr: GradedQuestionResult): GradedQuestionResult {
   const found = getQuestionById(qr.questionId)?.question;
   if (!found) return qr;

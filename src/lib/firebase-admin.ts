@@ -3,11 +3,24 @@ import { getAuth, type Auth } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import type { NextRequest } from 'next/server';
 
+function stripQuotes(val: string | undefined): string {
+  if (!val) return '';
+  const trimmed = val.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 function getServiceAccountConfig() {
-  const projectId =
-    process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
+  const projectId = stripQuotes(
+    process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID
+  );
+  const clientEmail = stripQuotes(process.env.FIREBASE_CLIENT_EMAIL);
+  const privateKey = stripQuotes(process.env.FIREBASE_PRIVATE_KEY).replace(/\\n/g, '\n');
 
   if (!projectId || !clientEmail || !privateKey) {
     return null;
@@ -27,10 +40,15 @@ function getAdminApp(): App | null {
   const sa = getServiceAccountConfig();
   if (!sa) return null;
 
-  return initializeApp({
-    credential: cert(sa),
-    projectId: sa.projectId,
-  });
+  try {
+    return initializeApp({
+      credential: cert(sa),
+      projectId: sa.projectId,
+    });
+  } catch (err) {
+    console.error('Firebase Admin initialization failed:', err);
+    return null;
+  }
 }
 
 export function getAdminAuth(): Auth | null {

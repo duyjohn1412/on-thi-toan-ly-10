@@ -11,6 +11,7 @@ import { getAdminDb, isFirebaseAdminConfigured } from '@/lib/firebase-admin';
 import { stripExamSecrets } from '@/lib/grading';
 import type { AssignmentRecord } from '@/types/exam';
 
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export default async function AssignmentPage({

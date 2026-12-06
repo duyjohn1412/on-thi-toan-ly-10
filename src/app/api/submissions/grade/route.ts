@@ -21,6 +21,8 @@ import {
 } from '@/lib/security';
 import type { AssignmentRecord, Exam } from '@/types/exam';
 
+export const runtime = 'nodejs';
+
 const SubmissionSchema = z.object({
   examId: z.string().min(3).max(64),
   assignmentCode: z.string().min(4).max(32).optional(),
