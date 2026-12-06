@@ -493,7 +493,7 @@ export const LY_CK1_EXTRA_EXAMS: Exam[] = Array.from({ length: 5 }, (_, idx) => 
     value: fArch,
     maxDecimals: 1,
     unit: 'N',
-    explanation: `$F_A = \\rho g V = 1000\\cdot 10\\cdot ${fmtNum(volDm3 / 1000, 3)} = ${fArch}\\text{ N}$.`,
+    explanation: `**Bước 1:** Áp dụng công thức lực đẩy Ác-si-mét $F_A = \\rho g V$.\n**Bước 2:** Thay $\\rho = 1000\\text{ kg/m}^3$, $g = 10\\text{ m/s}^2$, $V = ${fmtNum(volDm3 / 1000, 3)}\\text{ m}^3$: $F_A = 1000\\cdot 10\\cdot ${fmtNum(volDm3 / 1000, 3)} = ${fArch}\\text{ N}$.`,
   });
 
   // Short 3 (Ch.III): Elevator rope tension going down accelerating
@@ -506,7 +506,7 @@ export const LY_CK1_EXTRA_EXAMS: Exam[] = Array.from({ length: 5 }, (_, idx) => 
     value: tElev,
     maxDecimals: 1,
     unit: 'N',
-    explanation: `$T = m(g - a) = ${mElev}\\cdot (10 - 2) = ${tElev}\\text{ N}$.`,
+    explanation: `**Bước 1:** Chọn chiều dương hướng xuống cùng chiều chuyển động nhanh dần đều: $P - T = ma$.\n**Bước 2:** Suy ra $T = m(g - a) = ${mElev}\\cdot (10 - 2) = ${tElev}\\text{ N}$.`,
   });
 
   // Short 4 (Ch.III): Atwood acceleration
@@ -519,7 +519,7 @@ export const LY_CK1_EXTRA_EXAMS: Exam[] = Array.from({ length: 5 }, (_, idx) => 
     value: at.a,
     maxDecimals: 2,
     unit: 'm/s^2',
-    explanation: `$a = \\dfrac{(${at.m2} - ${at.m1})\\cdot 10}{${at.m1 + at.m2}} = ${at.a}\\text{ m/s}^2$.`,
+    explanation: `**Bước 1:** Hợp lực gây chuyển động cho cả hệ là $P_2 - P_1 = (m_2 - m_1)g$.\n**Bước 2:** Gia tốc $a = \\dfrac{(${at.m2} - ${at.m1})\\cdot 10}{${at.m1 + at.m2}} = ${at.a}\\text{ m/s}^2$.`,
   });
 
   // Short 5 (Ch.III): Atwood tension
@@ -532,7 +532,7 @@ export const LY_CK1_EXTRA_EXAMS: Exam[] = Array.from({ length: 5 }, (_, idx) => 
     value: at.t,
     maxDecimals: 1,
     unit: 'N',
-    explanation: `$T = m_1(g + a) = ${at.m1}(10 + ${at.a}) = ${at.t}\\text{ N}$.`,
+    explanation: `**Bước 1:** Gia tốc hệ $a = \\dfrac{(${at.m2} - ${at.m1})\\cdot 10}{${at.m1 + at.m2}} = ${at.a}\\text{ m/s}^2$ (vật $m_1$ đi lên).\n**Bước 2:** Xét riêng vật $m_1$: $T - P_1 = m_1 a \\Rightarrow T = m_1(g + a) = ${at.m1}(10 + ${at.a}) = ${at.t}\\text{ N}$.`,
   });
 
   // Short 6 (Ch.III): Fulcrum position OA on light rod
@@ -545,7 +545,7 @@ export const LY_CK1_EXTRA_EXAMS: Exam[] = Array.from({ length: 5 }, (_, idx) => 
     value: lc.xCm,
     maxDecimals: 1,
     unit: 'cm',
-    explanation: `$P_1\\cdot OA = P_2\\cdot OB \\Leftrightarrow ${lc.p1}x = ${lc.p2}(${lc.lCm} - x) \\Rightarrow x = ${lc.xCm}\\text{ cm}$.`,
+    explanation: `**Bước 1:** Gọi $OA = x\\text{ (cm)} \\Rightarrow OB = ${lc.lCm} - x\\text{ (cm)}$.\n**Bước 2:** Theo quy tắc moment quanh điểm tựa $O$: $P_1\\cdot OA = P_2\\cdot OB \\Leftrightarrow ${lc.p1}x = ${lc.p2}(${lc.lCm} - x) \\Rightarrow x = ${lc.xCm}\\text{ cm}$.`,
   });
 
   const questions: Question[] = [

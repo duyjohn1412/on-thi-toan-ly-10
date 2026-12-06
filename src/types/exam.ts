@@ -6,6 +6,157 @@ export type Difficulty = 'nhan-biet' | 'thong-hieu' | 'van-dung' | 'van-dung-cao
 export type OptionKey = 'A' | 'B' | 'C' | 'D';
 export type StatementId = 'a' | 'b' | 'c' | 'd';
 
+export type DiagramSpec =
+  | {
+      kind: 'number-line';
+      caption?: string;
+      min: number;
+      max: number;
+      intervals: {
+        label: string;
+        from: number | null;
+        to: number | null;
+        fromClosed?: boolean;
+        toClosed?: boolean;
+        color?: 'blue' | 'emerald' | 'rose' | 'amber';
+      }[];
+      resultLabel?: string;
+    }
+  | {
+      kind: 'venn';
+      caption?: string;
+      totalLabel: string;
+      setA: { label: string; onlyCount: string | number };
+      setB: { label: string; onlyCount: string | number };
+      bothCount: string | number;
+      outsideCount?: string | number;
+    }
+  | {
+      kind: 'lp-region';
+      caption?: string;
+      xMax: number;
+      yMax: number;
+      vertices: { x: number; y: number; label?: string }[];
+      highlightVertex?: { x: number; y: number; label: string };
+      constraintLabels?: string[];
+    }
+  | {
+      kind: 'triangle';
+      caption?: string;
+      vertices: [string, string, string];
+      sides?: [string?, string?, string?];
+      angles?: [string?, string?, string?];
+      rightAt?: 0 | 1 | 2;
+      medianTo?: string;
+      centroidLabel?: string;
+      altitudeLabel?: string;
+      height?: number;
+      base?: number;
+      topOffsetRatio?: number;
+    }
+  | {
+      kind: 'quadrilateral';
+      caption?: string;
+      shape: 'rectangle' | 'square' | 'parallelogram' | 'trapezoid' | 'convex';
+      vertices: [string, string, string, string];
+      sideLabels?: [string?, string?, string?, string?];
+      diagonalLabel?: string;
+      rightAtA?: boolean;
+      rightAtB?: boolean;
+      centerLabel?: string;
+    }
+  | {
+      kind: 'coord-vectors';
+      caption?: string;
+      xMin: number;
+      xMax: number;
+      yMin: number;
+      yMax: number;
+      points?: { x: number; y: number; label: string }[];
+      vectors: {
+        from: [number, number];
+        to: [number, number];
+        label: string;
+        color?: 'blue' | 'rose' | 'emerald' | 'amber';
+      }[];
+    }
+  | {
+      kind: 'freq-chart';
+      caption?: string;
+      xLabel: string;
+      yLabel: string;
+      bars: { label: string; value: number }[];
+      meanLine?: { valueLabel: string };
+    }
+  | {
+      kind: 'vt-graph';
+      caption?: string;
+      tMax: number;
+      vMax: number;
+      points: { t: number; v: number }[];
+      shadeArea?: boolean;
+      unitV?: string;
+    }
+  | {
+      kind: 'dt-graph';
+      caption?: string;
+      tMax: number;
+      dMax: number;
+      points: { t: number; d: number }[];
+      unitD?: string;
+    }
+  | {
+      kind: 'projectile';
+      caption?: string;
+      mode: 'horizontal' | 'oblique';
+      heightH?: number;
+      angleDeg?: number;
+      v0Label: string;
+      rangeLabel?: string;
+      maxHeightLabel?: string;
+      obstacle?: { distLabel: string; heightLabel: string };
+    }
+  | {
+      kind: 'incline-fbd';
+      caption?: string;
+      angleDeg: number;
+      massLabel?: string;
+      showComponents?: boolean;
+      showFriction?: boolean;
+      showNormal?: boolean;
+      pullUpLabel?: string;
+    }
+  | {
+      kind: 'force-box';
+      caption?: string;
+      massLabel: string;
+      forceLabel: string;
+      angleDeg?: number;
+      angleDirection?: 'up' | 'down' | 'horizontal';
+      showNormal?: boolean;
+      showWeight?: boolean;
+      showFriction?: boolean;
+      showComponents?: boolean;
+    }
+  | {
+      kind: 'pulley-system';
+      caption?: string;
+      m1Label: string;
+      m2Label: string;
+      muLabel?: string;
+      showForces?: boolean;
+    }
+  | {
+      kind: 'lever-moment';
+      caption?: string;
+      variant: 'fulcrum' | 'two-supports' | 'wheelbarrow';
+      lengthLabel: string;
+      pivotRatio: number;
+      leftForce?: { label: string; distLabel?: string };
+      centerWeight?: { label: string };
+      rightForce?: { label: string; distLabel?: string };
+    };
+
 export interface BaseQuestion {
   id: string;
   type: QuestionType;
@@ -13,6 +164,7 @@ export interface BaseQuestion {
   lesson: string;
   difficulty: Difficulty;
   prompt: string;
+  diagram?: DiagramSpec;
 }
 
 export interface McqQuestion extends BaseQuestion {
@@ -20,6 +172,7 @@ export interface McqQuestion extends BaseQuestion {
   options: Record<OptionKey, string>;
   correctOption: OptionKey;
   explanation: string;
+  solutionDiagram?: DiagramSpec;
 }
 
 export interface TfStatement {
@@ -32,6 +185,7 @@ export interface TfQuestion extends BaseQuestion {
   type: 'tf';
   statements: [TfStatement, TfStatement, TfStatement, TfStatement];
   explanation: string;
+  solutionDiagram?: DiagramSpec;
 }
 
 export interface ShortQuestion extends BaseQuestion {
@@ -41,6 +195,7 @@ export interface ShortQuestion extends BaseQuestion {
   tolerance?: number;
   unit?: string;
   explanation: string;
+  solutionDiagram?: DiagramSpec;
 }
 
 export type Question = McqQuestion | TfQuestion | ShortQuestion;
@@ -135,6 +290,8 @@ export interface GradedQuestionResult {
   options?: Record<OptionKey, string>;
   statements?: { id: StatementId; text: string }[];
   unit?: string;
+  diagram?: DiagramSpec;
+  solutionDiagram?: DiagramSpec;
 }
 
 export interface GradeSummary {

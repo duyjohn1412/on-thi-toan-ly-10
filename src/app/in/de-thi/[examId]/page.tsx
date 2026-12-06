@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { MathText } from '@/components/MathText';
 import { PrintToolbar } from '@/components/PrintToolbar';
+import { QuestionDiagram } from '@/components/QuestionDiagram';
 import { getExamById } from '@/data/exams';
 import { CATEGORY_META } from '@/lib/curriculum';
 import type { OptionKey } from '@/types/exam';
@@ -58,6 +59,7 @@ export default async function PrintExamPage({
                 <strong>Câu {idx + 1}: </strong>
                 <MathText text={q.prompt} />
               </div>
+              {q.diagram && <QuestionDiagram spec={q.diagram} />}
               <div className="mt-1.5 grid grid-cols-2 gap-x-6 gap-y-1 pl-4">
                 {(['A', 'B', 'C', 'D'] as OptionKey[]).map((opt) => (
                   <div key={opt}>
@@ -69,6 +71,7 @@ export default async function PrintExamPage({
                 <div className="mt-2 rounded border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-slate-800">
                   <strong className="text-emerald-800">Đáp án: {q.correctOption}.</strong>{' '}
                   <MathText text={q.explanation} />
+                  {q.solutionDiagram && <QuestionDiagram spec={q.solutionDiagram} />}
                 </div>
               )}
             </div>
@@ -86,6 +89,7 @@ export default async function PrintExamPage({
                 <strong>Câu {mcq.length + idx + 1}: </strong>
                 <MathText text={q.prompt} />
               </div>
+              {q.diagram && <QuestionDiagram spec={q.diagram} />}
               <div className="mt-1.5 space-y-1 pl-4">
                 {q.statements.map((stmt) => (
                   <div key={stmt.id}>
@@ -102,6 +106,7 @@ export default async function PrintExamPage({
                 <div className="mt-2 rounded border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-slate-800">
                   <strong className="text-emerald-800">Giải thích: </strong>
                   <MathText text={q.explanation} />
+                  {q.solutionDiagram && <QuestionDiagram spec={q.solutionDiagram} />}
                 </div>
               )}
             </div>
@@ -119,6 +124,7 @@ export default async function PrintExamPage({
                 <strong>Câu {mcq.length + tf.length + idx + 1}: </strong>
                 <MathText text={q.prompt} />
               </div>
+              {q.diagram && <QuestionDiagram spec={q.diagram} />}
               {showSolution ? (
                 <div className="mt-2 rounded border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-slate-800">
                   <strong className="text-emerald-800">
@@ -126,6 +132,7 @@ export default async function PrintExamPage({
                     {q.unit ? ` ${q.unit}` : ''}.
                   </strong>{' '}
                   <MathText text={q.explanation} />
+                  {q.solutionDiagram && <QuestionDiagram spec={q.solutionDiagram} />}
                 </div>
               ) : (
                 <p className="mt-1 pl-4 text-xs text-slate-500">

@@ -613,7 +613,7 @@ export const LY_CK1_DIVERSE_EXAMS: Exam[] = Array.from({ length: 5 }, (_, idx) =
   const m1St = 2 + idx;
   const m2St = 4 + idx * 2;
   const muSt = 0.3;
-  const fMaxSt = (m1St + m2St) * muSt * 10;
+  const fMaxSt = Math.round((m1St + m2St) * muSt * 10);
   const s2 = makeShort({
     id: `${prefix}-s2`,
     chapterId: 'ly-c3',
@@ -623,7 +623,7 @@ export const LY_CK1_DIVERSE_EXAMS: Exam[] = Array.from({ length: 5 }, (_, idx) =
     value: fMaxSt,
     maxDecimals: 1,
     unit: 'N',
-    explanation: `Lực ma sát nghỉ cực đại giữ $m_1$ tăng tốc cùng $m_2$ chỉ cho phép gia tốc tối đa $a_{\\max} = \\mu_n g = 0{,}3\\cdot 10 = 3\\text{ m/s}^2$. Khi đó lực kéo lớn nhất vào cả hệ là $F_{\\max} = (m_1 + m_2)a_{\\max} = ${m1St + m2St}\\cdot 3 = ${fMaxSt}\\text{ N}$.`,
+    explanation: `**Bước 1:** Vật $m_1$ tăng tốc được là nhờ lực ma sát nghỉ từ tấm ván, nên gia tốc cực đại của $m_1$ là $a_{\\max} = \\mu_n g = 0{,}3\\cdot 10 = 3\\text{ m/s}^2$.\n**Bước 2:** Để không trượt tương đối, cả hệ cùng gia tốc $a_{\\max}$, do đó $F_{\\max} = (m_1 + m_2)a_{\\max} = ${m1St + m2St}\\cdot 3 = ${fmtNum(fMaxSt, 0)}\\text{ N}$.`,
   });
 
   // Short 3 (C3): Two-body system on smooth horizontal plane -> ask Tension T when m2 hangs? Wait we did that in TF3! Let's ask inclined plane with kinetic friction a = g(sin 37 - mu cos 37)!

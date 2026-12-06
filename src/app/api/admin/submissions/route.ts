@@ -15,6 +15,8 @@ function enrichQuestionResult(qr: GradedQuestionResult): GradedQuestionResult {
     ...qr,
     prompt: found.prompt,
     lesson: found.lesson,
+    ...(found.diagram ? { diagram: found.diagram } : {}),
+    ...(found.solutionDiagram ? { solutionDiagram: found.solutionDiagram } : {}),
     ...(found.type === 'mcq' ? { options: found.options } : {}),
     ...(found.type === 'tf'
       ? {

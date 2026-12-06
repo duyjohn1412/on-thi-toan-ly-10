@@ -14,6 +14,7 @@ import {
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MathText } from '@/components/MathText';
+import { QuestionDiagram } from '@/components/QuestionDiagram';
 import { ensureAnonymousStudentToken } from '@/lib/firebase-client';
 import type {
   GradeSummary,
@@ -690,6 +691,7 @@ export function ExamRoom({
                 <div className="mt-3 text-sm leading-relaxed text-slate-900 sm:text-base">
                   <MathText text={q.prompt} />
                 </div>
+                {q.diagram && <QuestionDiagram spec={q.diagram} />}
 
                 {q.type === 'mcq' && (
                   <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -779,6 +781,7 @@ export function ExamRoom({
                 <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50/70 p-3.5 text-sm leading-relaxed text-slate-800">
                   <strong className="text-blue-900">Lời giải chi tiết: </strong>
                   <MathText text={gr.explanation} />
+                  {gr.solutionDiagram && <QuestionDiagram spec={gr.solutionDiagram} />}
                 </div>
               </article>
             );
@@ -875,6 +878,7 @@ export function ExamRoom({
                 <div className="text-sm leading-relaxed text-slate-900 sm:text-base">
                   <MathText text={q.prompt} />
                 </div>
+                {q.diagram && <QuestionDiagram spec={q.diagram} />}
                 <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
                   {(['A', 'B', 'C', 'D'] as OptionKey[]).map((opt) => {
                     const selected = answers.mcq?.[q.id] === opt;
@@ -933,6 +937,7 @@ export function ExamRoom({
                 <div className="text-sm leading-relaxed text-slate-900 sm:text-base">
                   <MathText text={q.prompt} />
                 </div>
+                {q.diagram && <QuestionDiagram spec={q.diagram} />}
                 <div className="mt-4 space-y-2.5">
                   {q.statements.map((stmt) => {
                     const current = answers.tf?.[q.id]?.[stmt.id];
@@ -1003,6 +1008,7 @@ export function ExamRoom({
                 <div className="text-sm leading-relaxed text-slate-900 sm:text-base">
                   <MathText text={q.prompt} />
                 </div>
+                {q.diagram && <QuestionDiagram spec={q.diagram} />}
                 <div className="mt-4 flex flex-wrap items-center gap-2.5">
                   <label
                     htmlFor={`short-${q.id}`}

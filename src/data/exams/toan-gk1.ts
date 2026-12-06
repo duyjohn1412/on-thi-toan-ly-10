@@ -503,7 +503,19 @@ export const TOAN_GK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
       { text: `$A \\setminus B = [${tf1A1}; ${tf1B1})$.`, isTrue: false }, // true is [a; c]
       { text: `Số phần tử nguyên thuộc tập $A \\cap B$ là $${countIntInInter}$.`, isTrue: true },
     ],
-    explanation: `Vì ${tf1A1} < ${tf1B1} < ${tf1A2} < ${tf1B2}: (a) Đúng; (b) Đúng; (c) Sai vì ${tf1B1} \\notin B$ nên ${tf1B1} \\in A \\setminus B$, tức $A \\setminus B = [${tf1A1}; ${tf1B1}]$; (d) Đúng vì các số nguyên trong $(${tf1B1}; ${tf1A2})$ chạy từ $${tf1B1 + 1}$ đến $${tf1A2 - 1}$ gồm $${countIntInInter}$ số.`,
+    explanation: `**Bước 1:** Biểu diễn $A$ và $B$ trên trục số với $${tf1A1} < ${tf1B1} < ${tf1A2} < ${tf1B2}$.\n**Bước 2:**\n(a) Đúng: phần chung là $(${tf1B1}; ${tf1A2})$.\n(b) Đúng: gộp hai tập được $[${tf1A1}; ${tf1B2}]$.\n(c) Sai vì $${tf1B1} \\notin B$ nên $${tf1B1} \\in A \\setminus B$, tức $A \\setminus B = [${tf1A1}; ${tf1B1}]$.\n(d) Đúng: các số nguyên trong $(${tf1B1}; ${tf1A2})$ gồm $${countIntInInter}$ số.`,
+    solutionDiagram: {
+      kind: 'number-line',
+      caption: 'Biểu diễn trục số hai tập A và B',
+      min: tf1A1 - 2,
+      max: tf1B2 + 2,
+      intervals: [
+        { label: 'A', from: tf1A1, to: tf1A2, fromClosed: true, toClosed: false, color: 'blue' },
+        { label: 'B', from: tf1B1, to: tf1B2, fromClosed: false, toClosed: true, color: 'emerald' },
+        { label: 'A ∩ B', from: tf1B1, to: tf1A2, fromClosed: false, toClosed: false, color: 'rose' },
+      ],
+      resultLabel: `A \\ B = [${tf1A1}; ${tf1B1}]`,
+    },
   });
 
   // TF2 (Ch.II): Linear programming triangle region
@@ -532,7 +544,25 @@ export const TOAN_GK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
       { text: `Điểm $B(${xm}; ${sMax - xm})$ là một đỉnh của miền nghiệm $S$.`, isTrue: true },
       { text: `Giá trị lớn nhất của $F(x; y)$ trên miền nghiệm $S$ bằng $${maxF}$.`, isTrue: true },
     ],
-    explanation: `Các đỉnh của miền nghiệm là $O(0;0)$, $A(${xm};0)$, $B(${xm};${sMax - xm})$, $C(${sMax - ym};${ym})$, $D(0;${ym})$ nên đây là miền ngũ giác (ý b sai). Tính $F$ tại các đỉnh: $F(O)=0$, $F(A)=${fA * xm}$, $F(B)=${valB}$, $F(C)=${valC}$, $F(D)=${fB * ym}$, nên $\\max F = ${maxF}$.`,
+    explanation: `**Bước 1:** Xác định các đỉnh của miền nghiệm: $O(0;0)$, $A(${xm};0)$, $B(${xm};${sMax - xm})$, $C(${sMax - ym};${ym})$, $D(0;${ym})$.\n**Bước 2:** Miền nghiệm là một ngũ giác (nên ý b sai).\n**Bước 3:** Tính $F$ tại các đỉnh: $F(O)=0$, $F(A)=${fA * xm}$, $F(B)=${valB}$, $F(C)=${valC}$, $F(D)=${fB * ym} \\Rightarrow \\max F = ${maxF}$.`,
+    solutionDiagram: {
+      kind: 'lp-region',
+      caption: 'Miền nghiệm ngũ giác OABCD và giá trị tối ưu F(x; y)',
+      xMax: xm + 2,
+      yMax: ym + 2,
+      vertices: [
+        { x: 0, y: 0, label: 'O(0;0)' },
+        { x: xm, y: 0, label: `A(${xm};0)` },
+        { x: xm, y: sMax - xm, label: `B(${xm};${sMax - xm})` },
+        { x: sMax - ym, y: ym, label: `C(${sMax - ym};${ym})` },
+        { x: 0, y: ym, label: `D(0;${ym})` },
+      ],
+      highlightVertex: {
+        x: valB >= valC ? xm : sMax - ym,
+        y: valB >= valC ? sMax - xm : ym,
+        label: `max F = ${maxF}`,
+      },
+    },
   });
 
   // TF3 (Ch.III): Trig values
@@ -589,7 +619,16 @@ export const TOAN_GK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
     value: bothStu,
     maxDecimals: 0,
     unit: 'học sinh',
-    explanation: `Số học sinh thích ít nhất một trong hai môn là $${totalStu} - ${neitherStu} = ${totalStu - neitherStu}$. Theo công thức hợp hai tập hợp: $n(T \\cap L) = ${mathStu} + ${physStu} - ${totalStu - neitherStu} = ${bothStu}$ học sinh.`,
+    explanation: `**Bước 1:** Số học sinh thích ít nhất một môn là $n(T \\cup L) = ${totalStu} - ${neitherStu} = ${totalStu - neitherStu}$.\n**Bước 2:** Áp dụng công thức $n(T \\cap L) = n(T) + n(L) - n(T \\cup L) = ${mathStu} + ${physStu} - ${totalStu - neitherStu} = ${bothStu}$ học sinh.`,
+    solutionDiagram: {
+      kind: 'venn',
+      caption: 'Sơ đồ Ven phân bố học sinh thích Toán và Vật lí',
+      totalLabel: `Tổng: ${totalStu} HS`,
+      setA: { label: 'Toán', onlyCount: mathStu - bothStu },
+      setB: { label: 'Vật lí', onlyCount: physStu - bothStu },
+      bothCount: bothStu,
+      outsideCount: neitherStu,
+    },
   });
 
   // Short 2 (Ch.I): Parameter for A subset B
@@ -667,7 +706,14 @@ export const TOAN_GK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
     maxDecimals: 1,
     tolerance: 0.15,
     unit: 'm',
-    explanation: `Theo định lí côsin: $BC = \\sqrt{AB^2 + AC^2 - 2\\cdot AB\\cdot AC\\cdot\\cos 60^\\circ} = \\sqrt{${d1}^2 + ${d2}^2 - ${d1}\\cdot ${d2}} = \\sqrt{${d1 * d1 + d2 * d2 - d1 * d2}} \\approx ${fmtNum(distExact, 1)}\\text{ m}$.`,
+    diagram: {
+      kind: 'triangle',
+      caption: 'Mô hình đo khoảng cách BC qua hồ nước từ điểm ngắm A',
+      vertices: ['A', 'B', 'C'],
+      sides: [`${d1} m`, `${d2} m`, 'BC = ?'],
+      angles: ['60°'],
+    },
+    explanation: `**Bước 1:** Áp dụng định lí côsin trong tam giác $ABC$:\n$$BC^2 = AB^2 + AC^2 - 2\\cdot AB\\cdot AC\\cdot\\cos 60^\\circ$$\n**Bước 2:** Thay số: $BC = \\sqrt{${d1}^2 + ${d2}^2 - ${d1}\\cdot ${d2}} = \\sqrt{${d1 * d1 + d2 * d2 - d1 * d2}} \\approx ${fmtNum(distExact, 1)}\\text{ m}$.`,
   });
 
   // Short 6 (Ch.III): Altitude h_a = 2S / a of nice Heron triangle

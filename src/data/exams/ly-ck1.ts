@@ -534,7 +534,25 @@ export const LY_CK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
       { text: `Gia tốc của vật trên mặt phẳng nghiêng là $5\\text{ m/s}^2$.`, isTrue: true },
       { text: `Thời gian để vật trượt hết mặt phẳng nghiêng dài $10\\text{ m}$ là $2\\text{ s}$.`, isTrue: true }, // 0.5 * 5 * 2^2 = 10m
     ],
-    explanation: `$P_x = mg\\sin 30^\\circ = ${incPx}\\text{ N}$; $a = g\\sin 30^\\circ = 5\\text{ m/s}^2$; $s = \\dfrac{1}{2}at^2 \\Rightarrow t = \\sqrt{\\dfrac{2\\cdot 10}{5}} = 2\\text{ s}$. Ý (b) sai vì $N = mg\\cos 30^\\circ = ${incM * 5}\\sqrt{3}\\text{ N}$.`,
+    diagram: {
+      kind: 'incline-fbd',
+      caption: 'Vật trượt trên mặt phẳng nghiêng nhẵn góc 30°',
+      angleDeg: 30,
+      massLabel: `${incM} kg`,
+      showNormal: false,
+      showComponents: false,
+      showFriction: false,
+    },
+    explanation: `**Bước 1:** Phân tích trọng lực $\\vec{P}$ thành thành phần dọc dốc $P_x = mg\\sin 30^\\circ = ${incPx}\\text{ N}$ và vuông góc dốc $P_y = N = mg\\cos 30^\\circ = ${incM * 5}\\sqrt{3}\\text{ N}$ (ý b sai).\n**Bước 2:** Gia tốc $a = g\\sin 30^\\circ = 5\\text{ m/s}^2$; thời gian trượt $t = \\sqrt{\\dfrac{2\\cdot 10}{5}} = 2\\text{ s}$.`,
+    solutionDiagram: {
+      kind: 'incline-fbd',
+      caption: 'Phân tích lực chi tiết: Px = mg·sin30° và Py = N = mg·cos30°',
+      angleDeg: 30,
+      massLabel: `${incM} kg`,
+      showNormal: true,
+      showComponents: true,
+      showFriction: false,
+    },
   });
 
   // TF4 (Ch.II & Ch.III integrated): 10 diverse braking-by-friction cases
@@ -569,6 +587,16 @@ export const LY_CK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
       { text: `Quãng đường vật trượt thêm được cho đến khi dừng hẳn là $${fmtNum(wrongStopDist, 2)}\\text{ m}$.`, isTrue: false },
     ],
     explanation: `$F_{\\text{mst}} = \\mu mg = ${fmtNum(bcF, 2)}\\text{ N}$; $a = -\\mu g = -${fmtNum(bcA, 2)}\\text{ m/s}^2$; $t = \\dfrac{v_0}{|a|} = ${fmtNum(bcT, 2)}\\text{ s}$; $s = \\dfrac{v_0^2}{2|a|} = ${fmtNum(bcS, 2)}\\text{ m}$ (ý d sai).`,
+    solutionDiagram: {
+      kind: 'force-box',
+      caption: 'Các lực tác dụng lên vật khi trượt chậm dần trên sàn ngang',
+      massLabel: `${bc.m} kg`,
+      forceLabel: `v₀=${bc.v0}m/s`,
+      angleDirection: 'horizontal',
+      showNormal: true,
+      showWeight: true,
+      showFriction: true,
+    },
   });
 
   // Short 1 (Ch.III): Resultant force of F1, F2 at 60°
@@ -655,7 +683,16 @@ export const LY_CK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
     value: fHold,
     maxDecimals: 1,
     unit: 'N',
-    explanation: `Trọng tâm $G$ cách $A$ là $1\\text{ m}$, nên cách điểm tựa $O$ là $OG = 1 - 0{,}5 = 0{,}5\\text{ m}$ (về phía $B$). Đầu $B$ cách $O$ là $OB = 1{,}5\\text{ m}$. Theo quy tắc moment (lực tại $B$ hướng lên để giữ thanh): $F\\cdot OB = P\\cdot OG \\Rightarrow F\\cdot 1{,}5 = ${pRod}\\cdot 0{,}5 \\Rightarrow F = ${fHold}\\text{ N}$.`,
+    diagram: {
+      kind: 'lever-moment',
+      caption: 'Sơ đồ thanh đồng chất AB tựa tại O, giữ cân bằng bởi lực tại B',
+      variant: 'fulcrum',
+      lengthLabel: 'AB = 2 m',
+      pivotRatio: 0.25,
+      centerWeight: { label: `P = ${pRod} N` },
+      rightForce: { label: 'F = ?' },
+    },
+    explanation: `**Bước 1:** Trọng tâm $G$ cách $A$ là $1\\text{ m}$, nên cách điểm tựa $O$ đoạn $OG = 1 - 0{,}5 = 0{,}5\\text{ m}$ (về phía $B$). Đầu $B$ cách $O$ đoạn $OB = 1{,}5\\text{ m}$.\n**Bước 2:** Quy tắc moment quanh $O$: $F\\cdot OB = P\\cdot OG \\Rightarrow F\\cdot 1{,}5 = ${pRod}\\cdot 0{,}5 \\Rightarrow F = ${fHold}\\text{ N}$.`,
   });
 
   // Short 6 (Ch.II & Ch.III): Minimum coefficient of friction or friction coefficient from stopping distance

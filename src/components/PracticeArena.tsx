@@ -3,6 +3,7 @@
 import { CheckCircle2, Layers, RefreshCw, Sparkles, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { MathText } from '@/components/MathText';
+import { QuestionDiagram } from '@/components/QuestionDiagram';
 import type { ChapterInfo } from '@/lib/curriculum';
 import type {
   GradedQuestionResult,
@@ -283,6 +284,7 @@ export function PracticeArena({ chapters, initialSubject = 'toan' }: PracticeAre
                 <div className="text-sm leading-relaxed text-slate-900 sm:text-base">
                   <MathText text={q.prompt} />
                 </div>
+                {q.diagram && <QuestionDiagram spec={q.diagram} />}
 
                 {q.type === 'mcq' && (
                   <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -449,6 +451,7 @@ export function PracticeArena({ chapters, initialSubject = 'toan' }: PracticeAre
                     <div className="leading-relaxed text-slate-800">
                       <strong>Lời giải: </strong>
                       <MathText text={gr.explanation} />
+                      {gr.solutionDiagram && <QuestionDiagram spec={gr.solutionDiagram} />}
                     </div>
                   </div>
                 )}

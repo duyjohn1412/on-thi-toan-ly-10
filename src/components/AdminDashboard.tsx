@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MathText } from '@/components/MathText';
+import { QuestionDiagram } from '@/components/QuestionDiagram';
 import {
   isFirebaseClientConfigured,
   signInAdmin,
@@ -766,6 +767,7 @@ export function AdminDashboard({
                       {qr.prompt && (
                         <div className="mt-2.5 text-sm leading-relaxed text-slate-900">
                           <MathText text={qr.prompt} />
+                          {qr.diagram && <QuestionDiagram spec={qr.diagram} />}
                         </div>
                       )}
 
@@ -879,6 +881,7 @@ export function AdminDashboard({
                         <div className="mt-2.5 rounded-lg border border-blue-100 bg-blue-50/70 px-3 py-2 text-slate-800">
                           <strong className="text-blue-900">Giải thích: </strong>
                           <MathText text={qr.explanation} />
+                          {qr.solutionDiagram && <QuestionDiagram spec={qr.solutionDiagram} />}
                         </div>
                       )}
                     </div>

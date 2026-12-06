@@ -1,4 +1,5 @@
 import type {
+  DiagramSpec,
   Difficulty,
   McqQuestion,
   OptionKey,
@@ -69,6 +70,8 @@ export function makeMcq(params: {
   wrongs: [string, string, string];
   rotateSeed: number;
   explanation: string;
+  diagram?: DiagramSpec;
+  solutionDiagram?: DiagramSpec;
 }): McqQuestion {
   const items = [params.correct, params.wrongs[0], params.wrongs[1], params.wrongs[2]];
   const shift = ((params.rotateSeed % 4) + 4) % 4;
@@ -92,9 +95,11 @@ export function makeMcq(params: {
     lesson: params.lesson,
     difficulty: params.difficulty,
     prompt: params.prompt,
+    ...(params.diagram ? { diagram: params.diagram } : {}),
     options,
     correctOption,
     explanation: params.explanation,
+    ...(params.solutionDiagram ? { solutionDiagram: params.solutionDiagram } : {}),
   };
 }
 
@@ -111,6 +116,8 @@ export function makeTf(params: {
     { text: string; isTrue: boolean },
   ];
   explanation: string;
+  diagram?: DiagramSpec;
+  solutionDiagram?: DiagramSpec;
 }): TfQuestion {
   const ids = ['a', 'b', 'c', 'd'] as const;
   const statements = params.statements.map((s, idx) => ({
@@ -126,8 +133,10 @@ export function makeTf(params: {
     lesson: params.lesson,
     difficulty: params.difficulty,
     prompt: params.prompt,
+    ...(params.diagram ? { diagram: params.diagram } : {}),
     statements,
     explanation: params.explanation,
+    ...(params.solutionDiagram ? { solutionDiagram: params.solutionDiagram } : {}),
   };
 }
 
@@ -142,6 +151,8 @@ export function makeShort(params: {
   tolerance?: number;
   unit?: string;
   explanation: string;
+  diagram?: DiagramSpec;
+  solutionDiagram?: DiagramSpec;
 }): ShortQuestion {
   const dec = params.maxDecimals ?? 2;
   const factor = Math.pow(10, dec);
@@ -153,10 +164,12 @@ export function makeShort(params: {
     lesson: params.lesson,
     difficulty: params.difficulty,
     prompt: params.prompt,
+    ...(params.diagram ? { diagram: params.diagram } : {}),
     correctValue: rounded,
     acceptedAnswers: makeAcceptedAnswers(rounded, dec),
     tolerance: params.tolerance ?? 0.02,
     unit: params.unit,
     explanation: params.explanation,
+    ...(params.solutionDiagram ? { solutionDiagram: params.solutionDiagram } : {}),
   };
 }

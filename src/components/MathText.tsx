@@ -42,6 +42,58 @@ function parseMathSegments(input: string): Segment[] {
   return segments;
 }
 
+function renderPlainWithBold(text: string, keyPrefix: string): React.ReactNode {
+  if (!text.includes('**')) {
+    return text;
+  }
+  const parts = text.split(/(\*\*[^*\n]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={`${keyPrefix}-b-${idx}`} className="font-semibold text-slate-900">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={`${keyPrefix}-t-${idx}`}>{part}</React.Fragment>;
+  });
+}
+
+function renderLine(line: string, lineKey: string): React.ReactNode {
+  const segments = parseMathSegments(line);
+  return segments.map((seg, idx) => {
+    if (seg.type === 'text') {
+      return (
+        <React.Fragment key={`${lineKey}-${idx}`}>
+          {renderPlainWithBold(seg.content, `${lineKey}-${idx}`)}
+        </React.Fragment>
+      );
+    }
+    const html = katex.renderToString(seg.content, {
+      displayMode: seg.type === 'display',
+      throwOnError: false,
+      strict: 'ignore',
+      trust: false,
+    });
+    if (seg.type === 'display') {
+      return (
+        <span
+          key={`${lineKey}-${idx}`}
+          className="my-2 block overflow-x-auto text-center"
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      );
+    }
+    return (
+      <span
+        key={`${lineKey}-${idx}`}
+        className="inline-block align-baseline"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    );
+  });
+}
+
 export function MathText({
   text,
   className = '',
@@ -49,37 +101,23 @@ export function MathText({
   text: string;
   className?: string;
 }) {
-  const segments = React.useMemo(() => parseMathSegments(text), [text]);
+  const lines = React.useMemo(() => text.split('\n'), [text]);
+
+  if (lines.length === 1) {
+    return <span className={className}>{renderLine(lines[0], 'l0')}</span>;
+  }
 
   return (
-    <span className={className}>
-      {segments.map((seg, idx) => {
-        if (seg.type === 'text') {
-          return <React.Fragment key={idx}>{seg.content}</React.Fragment>;
-        }
-        const html = katex.renderToString(seg.content, {
-          displayMode: seg.type === 'display',
-          throwOnError: false,
-          strict: 'ignore',
-          trust: false,
-        });
-        if (seg.type === 'display') {
-          return (
-            <span
-              key={idx}
-              className="my-2 block overflow-x-auto text-center"
-              dangerouslySetInnerHTML={{ __html: html }}
-            />
-          );
-        }
+    <div className={className}>
+      {lines.map((line, idx) => {
+        const trimmed = line.trim();
+        if (!trimmed) return null;
         return (
-          <span
-            key={idx}
-            className="inline-block align-baseline"
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
+          <div key={idx} className="mt-1.5 first:mt-0">
+            {renderLine(line, `l${idx}`)}
+          </div>
         );
       })}
-    </span>
+    </div>
   );
 }

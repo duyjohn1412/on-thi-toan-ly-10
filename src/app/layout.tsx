@@ -19,7 +19,7 @@ const monoFont = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'Ôn Thi Toán 10 & Vật lí 10 — Kết nối tri thức HK1',
   description:
-    'Hệ thống 80 đề thi chuẩn cấu trúc mới 2025 (Giữa HK1 & Cuối HK1) và luyện bài tập theo chương Toán 10 & Vật lí 10 KNTT, chấm điểm tự động kèm đáp án chi tiết.',
+    'Hệ thống 120 đề thi chuẩn cấu trúc mới 2025 (Giữa HK1 & Cuối HK1) và luyện bài tập theo chương Toán 10 & Vật lí 10 KNTT, chấm điểm tự động kèm đáp án chi tiết.',
 };
 
 export default function RootLayout({

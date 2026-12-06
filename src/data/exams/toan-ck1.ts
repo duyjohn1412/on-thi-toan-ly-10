@@ -388,6 +388,24 @@ export const TOAN_CK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
       { text: `Điểm $D(${pBx}; ${pCy})$ thỏa mãn tứ giác $ABDC$ là hình chữ nhật.`, isTrue: true },
     ],
     explanation: `(a) Đúng; (b) $\\overrightarrow{AB}\\cdot\\overrightarrow{AC} = ${dxAB}\\cdot 0 + 0\\cdot ${dyAC} = 0$ nên vuông tại $A$ (Đúng); (c) Sai vì $BC = \\sqrt{${bcLenSq}}$ chứ không phải $${bcLenSq}$; (d) $\\overrightarrow{AB} = \\overrightarrow{CD} = (${dxAB};0)$ và $\\widehat{A}=90^\\circ$ nên $ABDC$ là hình chữ nhật (Đúng).`,
+    solutionDiagram: {
+      kind: 'coord-vectors',
+      caption: 'Các điểm A, B, C và hình chữ nhật ABDC trên hệ trục Oxy',
+      xMin: 0,
+      xMax: pBx + 2,
+      yMin: 0,
+      yMax: pCy + 2,
+      points: [
+        { x: pAx, y: pAy, label: `A(${pAx};${pAy})` },
+        { x: pBx, y: pBy, label: `B(${pBx};${pBy})` },
+        { x: pCx, y: pCy, label: `C(${pCx};${pCy})` },
+        { x: pBx, y: pCy, label: `D(${pBx};${pCy})` },
+      ],
+      vectors: [
+        { from: [pAx, pAy], to: [pBx, pBy], label: 'AB', color: 'blue' },
+        { from: [pAx, pAy], to: [pCx, pCy], label: 'AC', color: 'emerald' },
+      ],
+    },
   });
 
   // TF2 (Ch.IV): 5 distinct geometric vector setups cycled via idx % 5
@@ -406,6 +424,13 @@ export const TOAN_CK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
         { text: `$\\overrightarrow{GB} + \\overrightarrow{GC} = \\overrightarrow{GA}$.`, isTrue: false },
       ],
       explanation: `(a) Tính chất trung điểm (Đúng); (b) $2\\overrightarrow{BI} = \\overrightarrow{BA} + \\overrightarrow{BM} = \\overrightarrow{BA} + \\dfrac{1}{2}\\overrightarrow{BC}$ (Đúng); (c) $\\overrightarrow{AG} = \\dfrac{2}{3}\\overrightarrow{AM} = \\dfrac{1}{3}(\\overrightarrow{AB}+\\overrightarrow{AC})$ (Đúng); (d) Sai vì $\\overrightarrow{GB}+\\overrightarrow{GC} = -\\overrightarrow{GA} = \\overrightarrow{AG}$.`,
+      solutionDiagram: {
+        kind: 'triangle',
+        caption: 'Tam giác ABC với trung tuyến AM và trọng tâm G',
+        vertices: ['A', 'B', 'C'],
+        medianTo: 'M',
+        centroidLabel: 'G',
+      },
     }),
     makeTf({
       id: `${prefix}-tf2`,

@@ -54,6 +54,7 @@ export function parseNumericAnswer(raw: string): number | null {
 }
 
 export function stripQuestionSecret(q: Question): PublicQuestion {
+  const baseDiagram = q.diagram ? { diagram: q.diagram } : {};
   if (q.type === 'mcq') {
     return {
       id: q.id,
@@ -62,6 +63,7 @@ export function stripQuestionSecret(q: Question): PublicQuestion {
       lesson: q.lesson,
       difficulty: q.difficulty,
       prompt: q.prompt,
+      ...baseDiagram,
       options: q.options,
     };
   }
@@ -73,6 +75,7 @@ export function stripQuestionSecret(q: Question): PublicQuestion {
       lesson: q.lesson,
       difficulty: q.difficulty,
       prompt: q.prompt,
+      ...baseDiagram,
       statements: [
         { id: q.statements[0].id, text: q.statements[0].text },
         { id: q.statements[1].id, text: q.statements[1].text },
@@ -88,6 +91,7 @@ export function stripQuestionSecret(q: Question): PublicQuestion {
     lesson: q.lesson,
     difficulty: q.difficulty,
     prompt: q.prompt,
+    ...baseDiagram,
     unit: q.unit,
   };
 }
@@ -114,6 +118,8 @@ export function gradeSingleQuestion(
 ): GradedQuestionResult {
   const shortMaxScore = subject === 'toan' ? 0.5 : 0.25;
 
+  const solDiagram = question.solutionDiagram ? { solutionDiagram: question.solutionDiagram } : {};
+
   if (question.type === 'mcq') {
     const picked = answers.mcq?.[question.id] ?? null;
     const isCorrect = picked === question.correctOption;
@@ -127,6 +133,7 @@ export function gradeSingleQuestion(
       studentAnswer: picked,
       correctAnswer: question.correctOption,
       explanation: question.explanation,
+      ...solDiagram,
     };
   }
 
@@ -158,6 +165,7 @@ export function gradeSingleQuestion(
       studentAnswer: studentMap,
       correctAnswer: correctMap,
       explanation: question.explanation,
+      ...solDiagram,
       tfMatchedCount: matched,
     };
   }
@@ -189,6 +197,7 @@ export function gradeSingleQuestion(
     studentAnswer: rawInput.trim() || null,
     correctAnswer: question.acceptedAnswers[0] ?? String(question.correctValue),
     explanation: question.explanation,
+    ...solDiagram,
   };
 }
 

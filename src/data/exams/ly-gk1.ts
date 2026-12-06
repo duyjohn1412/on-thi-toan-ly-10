@@ -647,6 +647,17 @@ export const LY_GK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
       { text: `Tốc độ trung bình của ô tô trong $${tfT}\\text{ s}$ đó bằng $${tfVEnd}\\text{ m/s}$.`, isTrue: false }, // (v0 + v)/2
     ],
     explanation: `(a) $a\\cdot v_0 > 0$ nên nhanh dần đều; (b) $v = ${tfV0} + 2\\cdot ${tfT} = ${tfVEnd}\\text{ m/s}$; (c) $s = ${tfV0}\\cdot ${tfT} + \\frac{1}{2}\\cdot 2\\cdot ${tfT}^2 = ${tfDist}\\text{ m}$; (d) Sai vì $v_{\\text{tb}} = \\dfrac{${tfV0} + ${tfVEnd}}{2} = ${fmtNum((tfV0 + tfVEnd) / 2, 1)}\\text{ m/s}$.`,
+    solutionDiagram: {
+      kind: 'vt-graph',
+      caption: 'Đồ thị vận tốc - thời gian v(t) và diện tích quãng đường đi được',
+      tMax: tfT + 1,
+      vMax: tfVEnd + 4,
+      points: [
+        { t: 0, v: tfV0 },
+        { t: tfT, v: tfVEnd },
+      ],
+      shadeArea: true,
+    },
   });
 
   // TF3 (Ch.II): Diverse free fall scenarios
@@ -700,7 +711,15 @@ export const LY_GK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
       { text: `Thành phần vận tốc theo phương thẳng đứng ngay khi chạm mặt nước có độ lớn $${hpVy}\\text{ m/s}$.`, isTrue: true },
       { text: `Nếu tăng vận tốc ném ngang lên gấp đôi thì thời gian bay tăng gấp đôi.`, isTrue: false },
     ],
-    explanation: `Thời gian rơi $t = \\sqrt{\\dfrac{2h}{g}} = 3\\text{ s}$ không phụ thuộc vào $v_0$ (nên ý d sai). Tầm xa $L = ${hpV0}\\cdot 3 = ${hpL}\\text{ m}$, $v_y = gt = 30\\text{ m/s}$.`,
+    diagram: {
+      kind: 'projectile',
+      caption: 'Quỹ đạo ném ngang từ vách đá cao h xuống mặt biển',
+      mode: 'horizontal',
+      heightH: hpH,
+      v0Label: `v₀ = ${hpV0} m/s`,
+      rangeLabel: 'Tầm xa L = v₀·t',
+    },
+    explanation: `**Bước 1:** Thời gian rơi chỉ phụ thuộc vào độ cao $h$: $t = \\sqrt{\\dfrac{2h}{g}} = 3\\text{ s}$ (không phụ thuộc $v_0$, nên ý d sai).\n**Bước 2:** Tầm xa $L = v_0 t = ${hpV0}\\cdot 3 = ${hpL}\\text{ m}$ và $v_y = gt = 30\\text{ m/s}$.`,
   });
 
   // Short 1 (Ch.I): Relative error percentage of a simple measurement
@@ -735,6 +754,13 @@ export const LY_GK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
     maxDecimals: 1,
     unit: 'm/s',
     explanation: `Do $\\vec{v}_{\\text{thuyền/nước}} \\perp \\vec{v}_{\\text{nước/bờ}}$, độ lớn vận tốc của thuyền so với bờ là $v = \\sqrt{(${vBoatPerp * vBoatScale})^2 + (${vRiverPerp * vBoatScale})^2} = ${vResRiver}\\text{ m/s}$.`,
+    solutionDiagram: {
+      kind: 'triangle',
+      caption: 'Tam giác cộng vận tốc vuông góc của thuyền và dòng nước',
+      vertices: ['B', 'O', 'A'],
+      sides: ['v_thuyền/nước', 'v_thuyền/bờ', 'v_nước/bờ'],
+      rightAt: 1,
+    },
   });
 
   // Short 3 (Ch.II): Stopping time of braking vehicle

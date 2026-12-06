@@ -1,8 +1,16 @@
 import katex from 'katex';
 import { ALL_EXAMS } from '../src/data/exams';
+import { fmtDot, fmtNum } from '../src/data/exams/helpers';
 import { CATEGORY_META } from '../src/lib/curriculum';
-import { gradeExamSubmission } from '../src/lib/grading';
-import type { CategoryId, OptionKey, Question, StatementId, StudentAnswers } from '../src/types/exam';
+import { gradeExamSubmission, stripExamSecrets } from '../src/lib/grading';
+import type {
+  CategoryId,
+  DiagramSpec,
+  OptionKey,
+  Question,
+  StatementId,
+  StudentAnswers,
+} from '../src/types/exam';
 
 const FORBIDDEN_KEYWORDS: Record<CategoryId, string[]> = {
   'toan-gk1': [
@@ -103,17 +111,51 @@ function extractKatexSegments(text: string): { expr: string; displayMode: boolea
 
 function validateKatexInText(label: string, text: string, errors: string[]) {
   try {
-    const segments = extractKatexSegments(text);
-    for (const seg of segments) {
-      katex.renderToString(seg.expr, {
-        displayMode: seg.displayMode,
-        throwOnError: true,
-        strict: 'ignore',
-      });
+    for (const line of text.split('\n')) {
+      const segments = extractKatexSegments(line);
+      for (const seg of segments) {
+        katex.renderToString(seg.expr, {
+          displayMode: seg.displayMode,
+          throwOnError: true,
+          strict: 'ignore',
+        });
+      }
     }
   } catch (err) {
     errors.push(`${label}: KaTeX error -> ${(err as Error).message}`);
   }
+}
+
+function validateDiagramNumbers(label: string, val: unknown, errors: string[]) {
+  if (typeof val === 'number') {
+    if (!Number.isFinite(val)) {
+      errors.push(`${label}: Non-finite number in diagram`);
+    }
+    return;
+  }
+  if (typeof val === 'string') {
+    if (/\bNaN\b|\bInfinity\b|\bundefined\b/.test(val)) {
+      errors.push(`${label}: Invalid string token (${val}) in diagram`);
+    }
+    return;
+  }
+  if (Array.isArray(val)) {
+    val.forEach((item, i) => validateDiagramNumbers(`${label}[${i}]`, item, errors));
+    return;
+  }
+  if (val && typeof val === 'object') {
+    for (const [k, v] of Object.entries(val)) {
+      validateDiagramNumbers(`${label}.${k}`, v, errors);
+    }
+  }
+}
+
+function validateDiagramSpec(label: string, spec: DiagramSpec, errors: string[]) {
+  if (!spec || typeof spec.kind !== 'string') {
+    errors.push(`${label}: Missing diagram kind`);
+    return;
+  }
+  validateDiagramNumbers(label, spec, errors);
 }
 
 function collectQuestionText(q: Question): string[] {
@@ -137,6 +179,8 @@ function main() {
   const seenExamIds = new Set<string>();
   const seenQuestionIds = new Set<string>();
   let totalQuestions = 0;
+  let diagramCount = 0;
+  let solutionDiagramCount = 0;
 
   for (const exam of ALL_EXAMS) {
     if (seenExamIds.has(exam.id)) {
@@ -157,8 +201,10 @@ function main() {
       );
     }
 
-    // Verify perfect score equals 10.0
+    const seenPromptsInExam = new Set<string>();
     const perfectAnswers: StudentAnswers = { mcq: {}, tf: {}, short: {} };
+    const emptyAnswers: StudentAnswers = { mcq: {}, tf: {}, short: {} };
+
     for (const q of exam.questions) {
       totalQuestions += 1;
       if (seenQuestionIds.has(q.id)) {
@@ -166,16 +212,45 @@ function main() {
       }
       seenQuestionIds.add(q.id);
 
+      if (seenPromptsInExam.has(q.prompt)) {
+        errors.push(`${exam.id}/${q.id}: Duplicate prompt inside same exam`);
+      }
+      seenPromptsInExam.add(q.prompt);
+
       if (!meta.allowedChapterIds.includes(q.chapterId)) {
         errors.push(
           `${exam.id}/${q.id}: Forbidden chapterId "${q.chapterId}" for ${exam.category}`
         );
       }
 
+      if (q.diagram) {
+        diagramCount += 1;
+        validateDiagramSpec(`${exam.id}/${q.id}.diagram`, q.diagram, errors);
+      }
+      if (q.solutionDiagram) {
+        solutionDiagramCount += 1;
+        validateDiagramSpec(`${exam.id}/${q.id}.solutionDiagram`, q.solutionDiagram, errors);
+      }
+
+      if (q.explanation.trim().length < 45) {
+        errors.push(
+          `${exam.id}/${q.id}: Explanation too brief (${q.explanation.trim().length} chars)`
+        );
+      }
+
       const allTexts = collectQuestionText(q);
+      for (const txt of allTexts) {
+        if (/\bNaN\b|\bInfinity\b|\bundefined\b/.test(txt)) {
+          errors.push(`${exam.id}/${q.id}: Found NaN/Infinity/undefined in text`);
+        }
+      }
+
       const joinedLower = allTexts.join(' ').toLowerCase();
       for (const kw of FORBIDDEN_KEYWORDS[exam.category]) {
-        const regex = new RegExp(`(^|[^\\p{L}])${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`, 'iu');
+        const regex = new RegExp(
+          `(^|[^\\p{L}])${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`,
+          'iu'
+        );
         if (regex.test(joinedLower)) {
           errors.push(
             `${exam.id}/${q.id}: Found forbidden keyword "${kw}" for ${exam.category}`
@@ -202,6 +277,26 @@ function main() {
       } else {
         if (!Number.isFinite(q.correctValue) || q.acceptedAnswers.length === 0) {
           errors.push(`${exam.id}/${q.id}: Invalid short answer value`);
+        } else {
+          const vDot = fmtDot(q.correctValue, 2);
+          const vCom = fmtNum(q.correctValue, 2);
+          const vBrace = vCom.replace(',', '{,}');
+          const vInt = String(Math.round(q.correctValue));
+          const vDot1 = fmtDot(q.correctValue, 1);
+          const vCom1 = fmtNum(q.correctValue, 1).replace(',', '{,}');
+          const expOk =
+            q.explanation.includes(vDot) ||
+            q.explanation.includes(vCom) ||
+            q.explanation.includes(vBrace) ||
+            q.explanation.includes(vDot1) ||
+            q.explanation.includes(vCom1) ||
+            (Math.abs(q.correctValue - Math.round(q.correctValue)) < 1e-6 &&
+              q.explanation.includes(vInt));
+          if (!expOk) {
+            errors.push(
+              `${exam.id}/${q.id}: Short answer (${q.correctValue}) not reflected in explanation`
+            );
+          }
         }
         perfectAnswers.short![q.id] = q.acceptedAnswers[0];
       }
@@ -213,11 +308,30 @@ function main() {
         `${exam.id}: Perfect submission scored ${grade.score}/${grade.maxScore} instead of 10/10`
       );
     }
+
+    const emptyGrade = gradeExamSubmission(exam, emptyAnswers);
+    if (emptyGrade.score !== 0) {
+      errors.push(`${exam.id}: Empty submission scored ${emptyGrade.score} instead of 0`);
+    }
+
+    const strippedJson = JSON.stringify(stripExamSecrets(exam));
+    for (const secretKey of [
+      '"correctOption"',
+      '"isTrue"',
+      '"correctValue"',
+      '"acceptedAnswers"',
+      '"explanation"',
+      '"solutionDiagram"',
+    ]) {
+      if (strippedJson.includes(secretKey)) {
+        errors.push(`${exam.id}: stripExamSecrets leaked ${secretKey}`);
+      }
+    }
   }
 
   for (const [cat, count] of Object.entries(categoryCounts)) {
-    if (count < 20) {
-      errors.push(`Category ${cat} has only ${count} exams (minimum 20 required).`);
+    if (count < 30) {
+      errors.push(`Category ${cat} has only ${count} exams (minimum 30 required).`);
     }
   }
 
@@ -225,16 +339,19 @@ function main() {
   console.log('Exams per category:', categoryCounts);
   console.log(`Total exams: ${ALL_EXAMS.length}`);
   console.log(`Total questions: ${totalQuestions}`);
+  console.log(`Diagrams (prompt / solution): ${diagramCount} / ${solutionDiagramCount}`);
 
   if (errors.length > 0) {
     console.error(`\nFAILED with ${errors.length} error(s):`);
-    for (const err of errors.slice(0, 50)) {
+    for (const err of errors.slice(0, 60)) {
       console.error(' -', err);
     }
     process.exit(1);
   }
 
-  console.log(`\nPASS: All ${ALL_EXAMS.length} exams and ${totalQuestions} questions verified (curriculum scope, KaTeX, options, and 10.0 grading).`);
+  console.log(
+    `\nPASS: All ${ALL_EXAMS.length} exams and ${totalQuestions} questions verified (curriculum scope, KaTeX, options, explanations, diagrams, secret-strip, and 10.0 grading).`
+  );
 }
 
 main();
