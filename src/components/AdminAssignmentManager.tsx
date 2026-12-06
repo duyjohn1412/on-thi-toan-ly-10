@@ -41,7 +41,7 @@ export function AdminAssignmentManager({
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
-  const [email, setEmail] = useState('banhtrang1x23@gmail.com');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
@@ -179,11 +179,16 @@ export function AdminAssignmentManager({
     try {
       await signInAdmin(email, password);
     } catch (err) {
-      setLoginError(
-        err instanceof Error
-          ? `Đăng nhập thất bại: ${err.message}`
-          : 'Sai email hoặc mật khẩu Admin.'
-      );
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.includes('auth/invalid-credential') || msg.includes('auth/user-not-found') || msg.includes('auth/wrong-password')) {
+        setLoginError(
+          'Sai email/mật khẩu, hoặc tài khoản Admin chưa được tạo trong Firebase Authentication → Users.'
+        );
+      } else {
+        setLoginError(
+          msg ? `Đăng nhập thất bại: ${msg}` : 'Sai email hoặc mật khẩu Admin.'
+        );
+      }
     } finally {
       setLoggingIn(false);
     }
@@ -400,6 +405,7 @@ export function AdminAssignmentManager({
               autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="Nhập email Admin..."
               className="min-h-12 w-full rounded-xl border border-slate-300 px-3.5 text-base text-slate-900"
             />
           </div>
