@@ -1,14 +1,22 @@
 import type { CategoryId, Exam, ExamSummary, Question } from '@/types/exam';
 import { LY_CK1_EXAMS } from './ly-ck1';
+import { LY_CK1_EXTRA_EXAMS } from './ly-ck1-extra';
 import { LY_GK1_EXAMS } from './ly-gk1';
+import { LY_GK1_EXTRA_EXAMS } from './ly-gk1-extra';
 import { TOAN_CK1_EXAMS } from './toan-ck1';
+import { TOAN_CK1_EXTRA_EXAMS } from './toan-ck1-extra';
 import { TOAN_GK1_EXAMS } from './toan-gk1';
+import { TOAN_GK1_EXTRA_EXAMS } from './toan-gk1-extra';
 
 export const ALL_EXAMS: Exam[] = [
   ...TOAN_GK1_EXAMS,
+  ...TOAN_GK1_EXTRA_EXAMS,
   ...TOAN_CK1_EXAMS,
+  ...TOAN_CK1_EXTRA_EXAMS,
   ...LY_GK1_EXAMS,
+  ...LY_GK1_EXTRA_EXAMS,
   ...LY_CK1_EXAMS,
+  ...LY_CK1_EXTRA_EXAMS,
 ];
 
 const EXAM_MAP = new Map<string, Exam>(ALL_EXAMS.map((exam) => [exam.id, exam]));

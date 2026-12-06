@@ -27,6 +27,9 @@ export function ExamCatalog({ exams, initialCategory = '' }: ExamCatalogProps) {
   );
   const [query, setQuery] = useState('');
 
+  const toanCount = exams.filter((e) => e.subject === 'toan').length;
+  const lyCount = exams.filter((e) => e.subject === 'vat-li').length;
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return exams.filter((e) => {
@@ -68,8 +71,8 @@ export function ExamCatalog({ exams, initialCategory = '' }: ExamCatalogProps) {
               className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
             >
               <option value="">Tất cả môn (Toán &amp; Vật lí)</option>
-              <option value="toan">Toán 10 (20 đề)</option>
-              <option value="vat-li">Vật lí 10 (20 đề)</option>
+              <option value="toan">Toán 10 ({toanCount} đề)</option>
+              <option value="vat-li">Vật lí 10 ({lyCount} đề)</option>
             </select>
           </div>
 

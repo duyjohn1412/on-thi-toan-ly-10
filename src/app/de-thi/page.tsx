@@ -16,7 +16,7 @@ export default async function ExamListPage({
           Phòng Giải Đề Thi — Toán 10 &amp; Vật lí 10
         </h1>
         <p className="mt-1.5 text-sm text-slate-600">
-          Chọn 1 trong 40 đề thi chuẩn cấu trúc mới (Giữa HK1 &amp; Cuối HK1). Sau khi nộp bài, hệ thống tự động chấm điểm và hiển thị đáp án kèm lời giải chi tiết.
+          Chọn 1 trong {summaries.length} đề thi chuẩn cấu trúc mới (Giữa HK1 &amp; Cuối HK1). Sau khi nộp bài, hệ thống tự động chấm điểm và hiển thị đáp án kèm lời giải chi tiết.
         </p>
       </div>
 

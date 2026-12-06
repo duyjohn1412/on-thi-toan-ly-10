@@ -16,7 +16,7 @@ export default function ResourcesPage() {
         </h1>
         <p className="mt-1.5 text-sm text-slate-600">
           Tải trực tiếp sách giáo khoa KNTT PDF, bảng tóm tắt công thức Toán 10 &amp; Vật lí 10 HK1,
-          cùng 40 bộ đề thi (bản đề trắng để tự in và bản kèm đáp án + lời giải chi tiết).
+          cùng {exams.length} bộ đề thi (bản đề trắng để tự in và bản kèm đáp án + lời giải chi tiết).
         </p>
       </div>
 
@@ -125,10 +125,10 @@ export default function ResourcesPage() {
         </div>
       </section>
 
-      {/* 4. Printable PDF for all 40 Exams */}
+      {/* 4. Printable PDF for all Exams */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="text-lg font-bold text-slate-900">
-          4. Tải PDF từng Đề thi (Bản Đề trắng &amp; Bản Đáp án chi tiết)
+          4. Tải PDF từng Đề thi ({exams.length} đề — Bản Đề trắng &amp; Bản Đáp án chi tiết)
         </h2>
         <p className="mt-1 text-xs text-slate-600">
           Bấm nút để mở giao diện in chuẩn A4, sau đó chọn &ldquo;Lưu dưới dạng PDF / Save as PDF&rdquo;.

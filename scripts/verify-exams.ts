@@ -216,8 +216,8 @@ function main() {
   }
 
   for (const [cat, count] of Object.entries(categoryCounts)) {
-    if (count < 10) {
-      errors.push(`Category ${cat} has only ${count} exams (minimum 10 required).`);
+    if (count < 15) {
+      errors.push(`Category ${cat} has only ${count} exams (minimum 15 required).`);
     }
   }
 
@@ -234,7 +234,7 @@ function main() {
     process.exit(1);
   }
 
-  console.log('\nPASS: All 40 exams and 1000 questions verified (curriculum scope, KaTeX, options, and 10.0 grading).');
+  console.log(`\nPASS: All ${ALL_EXAMS.length} exams and ${totalQuestions} questions verified (curriculum scope, KaTeX, options, and 10.0 grading).`);
 }
 
 main();
