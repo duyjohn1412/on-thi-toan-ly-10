@@ -1,6 +1,13 @@
 import { AdminDashboard } from '@/components/AdminDashboard';
+import { AdminNav } from '@/components/AdminNav';
 
-export default function AdminPage() {
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ assignmentCode?: string }>;
+}) {
+  const sp = await searchParams;
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="mb-6">
@@ -12,7 +19,9 @@ export default function AdminPage() {
         </p>
       </div>
 
-      <AdminDashboard />
+      <AdminNav />
+
+      <AdminDashboard initialAssignmentCode={sp.assignmentCode} />
     </div>
   );
 }

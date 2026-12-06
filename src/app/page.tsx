@@ -37,7 +37,8 @@ export default function HomePage() {
             Phòng Luyện Đề Toán 10 &amp; Vật lí 10 — Giữa &amp; Cuối Học kì 1
           </h1>
           <p className="mt-3 text-base leading-relaxed text-slate-600">
-            Hệ thống <strong>{summaries.length} đề thi chuẩn</strong> (mỗi loại 10 đề) và kho
+            Hệ thống <strong>{summaries.length} đề thi chuẩn</strong> (mỗi loại{' '}
+            {countsByCategory['toan-gk1']} đề) và kho
             bài tập phân theo từng chương. Có đồng hồ đếm ngược, chấm điểm tự động trên máy chủ,
             đáp án kèm lời giải chi tiết và hỗ trợ tải PDF đề trắng/đề giải về tự học.
           </p>

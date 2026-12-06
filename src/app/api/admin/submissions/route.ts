@@ -1,11 +1,29 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { getQuestionById } from '@/data/exams';
 import {
   getAdminDb,
   isFirebaseAdminConfigured,
   verifyAdminRequest,
 } from '@/lib/firebase-admin';
 import type { GradedQuestionResult, SubmissionRecord } from '@/types/exam';
+
+function enrichQuestionResult(qr: GradedQuestionResult): GradedQuestionResult {
+  const found = getQuestionById(qr.questionId)?.question;
+  if (!found) return qr;
+  return {
+    ...qr,
+    prompt: found.prompt,
+    lesson: found.lesson,
+    ...(found.type === 'mcq' ? { options: found.options } : {}),
+    ...(found.type === 'tf'
+      ? {
+          statements: found.statements.map(({ id, text }) => ({ id, text })),
+        }
+      : {}),
+    ...(found.type === 'short' && found.unit ? { unit: found.unit } : {}),
+  };
+}
 
 export async function GET(req: NextRequest) {
   const admin = await verifyAdminRequest(req);
@@ -32,6 +50,7 @@ export async function GET(req: NextRequest) {
   const subjectFilter = searchParams.get('subject') || '';
   const termFilter = searchParams.get('term') || '';
   const categoryFilter = searchParams.get('category') || '';
+  const assignmentCodeFilter = (searchParams.get('assignmentCode') || '').trim();
   const classFilter = (searchParams.get('studentClass') || '').trim().toLowerCase();
   const searchFilter = (searchParams.get('search') || '').trim().toLowerCase();
 
@@ -62,6 +81,7 @@ export async function GET(req: NextRequest) {
         term: d.term === 'ck1' ? 'ck1' : 'gk1',
         category: d.category || 'toan-gk1',
         score: Number(d.score || 0),
+        maxScore: typeof d.maxScore === 'number' ? Number(d.maxScore) : 10,
         part1Score: Number(d.part1Score || 0),
         part2Score: Number(d.part2Score || 0),
         part3Score: Number(d.part3Score || 0),
@@ -70,13 +90,16 @@ export async function GET(req: NextRequest) {
         elapsedSeconds: Number(d.elapsedSeconds || 0),
         submittedAt,
         questionResults: Array.isArray(d.questionResults)
-          ? (d.questionResults as GradedQuestionResult[])
+          ? (d.questionResults as GradedQuestionResult[]).map(enrichQuestionResult)
           : [],
+        assignmentCode: typeof d.assignmentCode === 'string' ? d.assignmentCode : undefined,
+        assignmentTitle: typeof d.assignmentTitle === 'string' ? d.assignmentTitle : undefined,
       };
 
       if (subjectFilter && rec.subject !== subjectFilter) continue;
       if (termFilter && rec.term !== termFilter) continue;
       if (categoryFilter && rec.category !== categoryFilter) continue;
+      if (assignmentCodeFilter && rec.assignmentCode !== assignmentCodeFilter) continue;
       if (classFilter && !rec.studentClass.toLowerCase().includes(classFilter)) continue;
       if (
         searchFilter &&
@@ -106,7 +129,13 @@ export async function GET(req: NextRequest) {
 
     const wrongMap = new Map<
       string,
-      { questionId: string; examTitle: string; wrongCount: number; attempts: number }
+      {
+        questionId: string;
+        examTitle: string;
+        prompt?: string;
+        wrongCount: number;
+        attempts: number;
+      }
     >();
     for (const r of records) {
       for (const qr of r.questionResults) {
@@ -114,6 +143,7 @@ export async function GET(req: NextRequest) {
         const cur = wrongMap.get(key) ?? {
           questionId: qr.questionId,
           examTitle: r.examTitle,
+          prompt: qr.prompt,
           wrongCount: 0,
           attempts: 0,
         };

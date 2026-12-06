@@ -1,5 +1,5 @@
 import type { Exam, Question } from '@/types/exam';
-import { fmtNum, makeMcq, makeShort, makeTf } from './helpers';
+import { fmtNum, makeMcq, makeShort, makeTf, shuffleWithSeed } from './helpers';
 
 const EXAM_TITLES = [
   'Đề thi Giữa HK1 Toán 10 — Đề số 01 (THPT Chu Văn An)',
@@ -684,7 +684,7 @@ export const TOAN_GK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
     explanation: `Diện tích tam giác $S = ${tri.area}$ (tính theo công thức Heron). Ta có $h_a = \\dfrac{2S}{a} = \\dfrac{${2 * tri.area}}{${tri.a}} \\approx ${fmtNum(altHa, 2)}$.`,
   });
 
-  const questions: Question[] = [
+  const mcqs: Question[] = [
     makeMcq({
       id: `${prefix}-q1`,
       chapterId: 'toan-c1',
@@ -717,16 +717,18 @@ export const TOAN_GK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
     q10Question,
     q11Question,
     q12Question,
+  ];
+
+  const questions: Question[] = [
+    ...shuffleWithSeed(mcqs, idx + 701),
     tf1Question,
     tf2Question,
     tf3Question,
     tf4Question,
-    s1Question,
-    s2Question,
-    s3Question,
-    s4Question,
-    s5Question,
-    s6Question,
+    ...shuffleWithSeed(
+      [s1Question, s2Question, s3Question, s4Question, s5Question, s6Question],
+      idx + 801
+    ),
   ];
 
   return {

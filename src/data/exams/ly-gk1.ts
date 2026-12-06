@@ -1,5 +1,5 @@
 import type { Exam, Question } from '@/types/exam';
-import { fmtNum, makeMcq, makeShort, makeTf, uniqueWrongs } from './helpers';
+import { fmtNum, makeMcq, makeShort, makeTf, shuffleWithSeed, uniqueWrongs } from './helpers';
 
 const EXAM_TITLES = [
   'Đề thi Giữa HK1 Vật lí 10 — Đề số 01 (THPT Chu Văn An)',
@@ -592,20 +592,40 @@ export const LY_GK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
     explanation: `Ở độ cao cực đại $v = 0$, áp dụng $v^2 - v_0^2 = -2gh_{\\max} \\Rightarrow h_{\\max} = \\dfrac{v_0^2}{2g} = \\dfrac{${vThrowUp}^2}{20} = ${hMaxThrow}\\text{ m}$.`,
   });
 
-  // TF1 (Ch.I): Measurement table & error analysis
+  // TF1 (Ch.I): Diverse measurement tables & error analysis
+  const labCases = [
+    { item: 'thời gian rơi tự do của một viên bi qua quãng đường cố định', sym: 't', unit: 's', inst: 0.01, vals: [0.40, 0.42, 0.38, 0.40], mean: 0.40, rand: 0.01, abs: 0.02, pct: 5.0, dec: 2 },
+    { item: 'chu kì dao động của con lắc đơn', sym: 'T', unit: 's', inst: 0.01, vals: [1.20, 1.24, 1.16, 1.20], mean: 1.20, rand: 0.02, abs: 0.03, pct: 2.5, dec: 2 },
+    { item: 'chiều dài cuốn sách Vật lí 10', sym: 'l', unit: 'cm', inst: 0.1, vals: [25.0, 25.2, 24.8, 25.0], mean: 25.0, rand: 0.1, abs: 0.2, pct: 0.8, dec: 1 },
+    { item: 'đường kính viên bi thép bằng thước kẹp', sym: 'd', unit: 'mm', inst: 0.2, vals: [20.0, 20.4, 19.6, 20.0], mean: 20.0, rand: 0.2, abs: 0.4, pct: 2.0, dec: 1 },
+    { item: 'thời gian xe đồ chơi đi hết đoạn dốc', sym: 't', unit: 's', inst: 0.02, vals: [2.00, 2.04, 1.96, 2.00], mean: 2.00, rand: 0.02, abs: 0.04, pct: 2.0, dec: 2 },
+    { item: 'chiều rộng bàn thực hành Vật lí', sym: 'b', unit: 'cm', inst: 0.3, vals: [60.0, 60.6, 59.4, 60.0], mean: 60.0, rand: 0.3, abs: 0.6, pct: 1.0, dec: 1 },
+    { item: 'độ dày một chồng giấy thí nghiệm', sym: 'h', unit: 'mm', inst: 0.02, vals: [5.00, 5.06, 4.94, 5.00], mean: 5.00, rand: 0.03, abs: 0.05, pct: 1.0, dec: 2 },
+    { item: 'thời gian vật chuyển động qua cổng quang điện', sym: 't', unit: 's', inst: 0.01, vals: [1.50, 1.54, 1.46, 1.50], mean: 1.50, rand: 0.02, abs: 0.03, pct: 2.0, dec: 2 },
+    { item: 'quãng đường chuyển động trên máng nghiêng', sym: 's', unit: 'cm', inst: 0.4, vals: [80.0, 80.8, 79.2, 80.0], mean: 80.0, rand: 0.4, abs: 0.8, pct: 1.0, dec: 1 },
+    { item: 'thời gian rơi của quả cầu nhỏ từ đỉnh tháp thử nghiệm', sym: 't', unit: 's', inst: 0.01, vals: [0.80, 0.82, 0.78, 0.80], mean: 0.80, rand: 0.01, abs: 0.02, pct: 2.5, dec: 2 },
+  ];
+  const lc = labCases[idx];
+  const hideAbsError = idx % 2 === 0;
   const tf1 = makeTf({
     id: `${prefix}-tf1`,
     chapterId: 'ly-c1',
     lesson: 'Bài 3. Thực hành tính sai số trong phép đo',
     difficulty: 'thong-hieu',
-    prompt: `Trong bài thực hành đo thời gian rơi tự do của một viên bi qua quãng đường cố định, học sinh thực hiện $4$ lần đo được các giá trị: $0{,}40\\text{ s};\\; 0{,}42\\text{ s};\\; 0{,}38\\text{ s};\\; 0{,}40\\text{ s}$. Biết sai số dụng cụ của đồng hồ hiện số là $\\Delta t_{\\text{dc}} = 0{,}01\\text{ s}$. Xét tính đúng, sai của các nhận định sau:`,
+    prompt: `Trong bài thực hành đo ${lc.item}, học sinh thực hiện $4$ lần đo thu được các giá trị: $${lc.vals.map((v) => fmtNum(v, lc.dec)).join(`\\text{ ${lc.unit}};\\; `)}\\text{ ${lc.unit}}$. Biết sai số dụng cụ là $\\Delta ${lc.sym}_{\\text{dc}} = ${fmtNum(lc.inst, lc.dec)}\\text{ ${lc.unit}}$. Xét tính đúng, sai của các nhận định sau:`,
     statements: [
-      { text: `Giá trị trung bình của thời gian rơi là $\\bar{t} = 0{,}40\\text{ s}$.`, isTrue: true },
-      { text: `Sai số ngẫu nhiên trung bình của phép đo là $\\overline{\\Delta t} = 0{,}01\\text{ s}$.`, isTrue: true },
-      { text: `Sai số tuyệt đối của phép đo là $\\Delta t = 0{,}01\\text{ s}$.`, isTrue: false }, // 0.01 + 0.01 = 0.02 s
-      { text: `Sai số tỉ đối của phép đo là $\\delta t = 5\\%$.`, isTrue: true }, // 0.02 / 0.40 = 5%
+      { text: `Giá trị trung bình của phép đo là $\\overline{${lc.sym}} = ${fmtNum(lc.mean, lc.dec)}\\text{ ${lc.unit}}$.`, isTrue: true },
+      { text: `Sai số ngẫu nhiên trung bình của phép đo là $\\overline{\\Delta ${lc.sym}} = ${fmtNum(lc.rand, lc.dec)}\\text{ ${lc.unit}}$.`, isTrue: true },
+      {
+        text: `Sai số tuyệt đối của phép đo là $\\Delta ${lc.sym} = ${fmtNum(hideAbsError ? lc.rand : lc.abs, lc.dec)}\\text{ ${lc.unit}}$.`,
+        isTrue: !hideAbsError,
+      },
+      {
+        text: `Sai số tỉ đối của phép đo là $\\delta ${lc.sym} = ${fmtNum(hideAbsError ? lc.pct : lc.pct * 2, 1)}\\%$.`,
+        isTrue: hideAbsError,
+      },
     ],
-    explanation: `$\\bar{t} = 0{,}40\\text{ s}$; $\\overline{\\Delta t} = \\dfrac{0 + 0{,}02 + 0{,}02 + 0}{4} = 0{,}01\\text{ s}$. Sai số tuyệt đối $\\Delta t = 0{,}01 + 0{,}01 = 0{,}02\\text{ s}$ (c sai). Sai số tỉ đối $\\delta t = \\dfrac{0{,}02}{0{,}40}\\cdot 100\\% = 5\\%$ (d đúng).`,
+    explanation: `$\\overline{${lc.sym}} = ${fmtNum(lc.mean, lc.dec)}\\text{ ${lc.unit}}$; $\\overline{\\Delta ${lc.sym}} = ${fmtNum(lc.rand, lc.dec)}\\text{ ${lc.unit}}$. Sai số tuyệt đối $\\Delta ${lc.sym} = \\overline{\\Delta ${lc.sym}} + \\Delta ${lc.sym}_{\\text{dc}} = ${fmtNum(lc.abs, lc.dec)}\\text{ ${lc.unit}}$. Sai số tỉ đối $\\delta ${lc.sym} = \\dfrac{${fmtNum(lc.abs, lc.dec)}}{${fmtNum(lc.mean, lc.dec)}}\\cdot 100\\% = ${fmtNum(lc.pct, 1)}\\%$.`,
   });
 
   // TF2 (Ch.II): Linear UAM kinematics
@@ -629,20 +649,37 @@ export const LY_GK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
     explanation: `(a) $a\\cdot v_0 > 0$ nên nhanh dần đều; (b) $v = ${tfV0} + 2\\cdot ${tfT} = ${tfVEnd}\\text{ m/s}$; (c) $s = ${tfV0}\\cdot ${tfT} + \\frac{1}{2}\\cdot 2\\cdot ${tfT}^2 = ${tfDist}\\text{ m}$; (d) Sai vì $v_{\\text{tb}} = \\dfrac{${tfV0} + ${tfVEnd}}{2} = ${fmtNum((tfV0 + tfVEnd) / 2, 1)}\\text{ m/s}$.`,
   });
 
-  // TF3 (Ch.II): Free fall
+  // TF3 (Ch.II): Diverse free fall scenarios
+  const ffCases = [
+    { h: 20, g: 10, t: 2, tMid: 1 },
+    { h: 45, g: 10, t: 3, tMid: 1 },
+    { h: 80, g: 10, t: 4, tMid: 2 },
+    { h: 125, g: 10, t: 5, tMid: 3 },
+    { h: 180, g: 10, t: 6, tMid: 4 },
+    { h: 19.6, g: 9.8, t: 2, tMid: 1 },
+    { h: 44.1, g: 9.8, t: 3, tMid: 2 },
+    { h: 78.4, g: 9.8, t: 4, tMid: 2 },
+    { h: 122.5, g: 9.8, t: 5, tMid: 3 },
+    { h: 176.4, g: 9.8, t: 6, tMid: 4 },
+  ];
+  const ff = ffCases[idx];
+  const ffVEnd = Math.round(ff.g * ff.t * 10) / 10;
+  const ffFellMid = Math.round(0.5 * ff.g * ff.tMid * ff.tMid * 10) / 10;
+  const ffRemainMid = Math.round((ff.h - ffFellMid) * 10) / 10;
+  const ffLast1s = Math.round((ff.h - 0.5 * ff.g * (ff.t - 1) * (ff.t - 1)) * 10) / 10;
   const tf3 = makeTf({
     id: `${prefix}-tf3`,
     chapterId: 'ly-c2',
     lesson: 'Bài 10. Sự rơi tự do',
     difficulty: 'thong-hieu',
-    prompt: `Một vật được thả rơi tự do không vận tốc đầu từ độ cao $h = 80\\text{ m}$ tại nơi có gia tốc rơi tự do $g = 10\\text{ m/s}^2$ (bỏ qua sức cản không khí). Xét tính đúng, sai của các khẳng định sau:`,
+    prompt: `Một vật được thả rơi tự do không vận tốc đầu từ độ cao $h = ${fmtNum(ff.h, 1)}\\text{ m}$ tại nơi có gia tốc rơi tự do $g = ${fmtNum(ff.g, 1)}\\text{ m/s}^2$ (bỏ qua sức cản không khí). Xét tính đúng, sai của các khẳng định sau:`,
     statements: [
-      { text: `Thời gian từ lúc thả đến khi vật chạm đất là $4\\text{ s}$.`, isTrue: true },
-      { text: `Vận tốc của vật ngay trước khi chạm đất là $40\\text{ m/s}$.`, isTrue: true },
-      { text: `Sau $2\\text{ s}$ đầu tiên, vật còn cách mặt đất $60\\text{ m}$.`, isTrue: true }, // fell 0.5*10*4 = 20m -> 80 - 20 = 60m
-      { text: `Quãng đường vật rơi được trong giây cuối cùng là $25\\text{ m}$.`, isTrue: false }, // 80 - 45 = 35 m
+      { text: `Thời gian từ lúc thả đến khi vật chạm đất là $${ff.t}\\text{ s}$.`, isTrue: true },
+      { text: `Vận tốc của vật ngay trước khi chạm đất là $${fmtNum(ffVEnd, 1)}\\text{ m/s}$.`, isTrue: true },
+      { text: `Sau $${ff.tMid}\\text{ s}$ đầu tiên, vật còn cách mặt đất $${fmtNum(ffRemainMid, 1)}\\text{ m}$.`, isTrue: true },
+      { text: `Quãng đường vật rơi được trong giây cuối cùng là $${fmtNum(ffLast1s - ff.g, 1)}\\text{ m}$.`, isTrue: false },
     ],
-    explanation: `$t = \\sqrt{\\dfrac{2\\cdot 80}{10}} = 4\\text{ s}$; $v = 10\\cdot 4 = 40\\text{ m/s}$. Sau $2\\text{ s}$ vật rơi $20\\text{ m}$, còn cách đất $80-20=60\\text{ m}$. Trong giây thứ $4$ vật rơi $80 - 45 = 35\\text{ m}$ (ý d sai).`,
+    explanation: `$t = \\sqrt{\\dfrac{2h}{g}} = ${ff.t}\\text{ s}$; $v = gt = ${fmtNum(ffVEnd, 1)}\\text{ m/s}$. Sau $${ff.tMid}\\text{ s}$, vật rơi $${fmtNum(ffFellMid, 1)}\\text{ m}$ nên còn cách đất $${fmtNum(ffRemainMid, 1)}\\text{ m}$. Quãng đường rơi trong giây thứ $${ff.t}$ (giây cuối) là $h(${ff.t}) - h(${ff.t - 1}) = ${fmtNum(ffLast1s, 1)}\\text{ m}$ (ý d sai).`,
   });
 
   // TF4 (Ch.II): Horizontal projectile
@@ -767,34 +804,15 @@ export const LY_GK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
   });
 
   const questions: Question[] = [
-    q1,
-    q2,
-    q3,
-    q4,
-    q5,
-    q6,
-    q7,
-    q8,
-    q9,
-    q10,
-    q11,
-    q12,
-    q13,
-    q14,
-    q15,
-    q16,
-    q17,
-    q18,
+    ...shuffleWithSeed(
+      [q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18],
+      idx + 101
+    ),
     tf1,
     tf2,
     tf3,
     tf4,
-    s1,
-    s2,
-    s3,
-    s4,
-    s5,
-    s6,
+    ...shuffleWithSeed([s1, s2, s3, s4, s5, s6], idx + 201),
   ];
 
   return {

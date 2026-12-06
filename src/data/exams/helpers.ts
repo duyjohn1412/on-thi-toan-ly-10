@@ -45,6 +45,20 @@ export function uniqueWrongs(
   return [picked[0], picked[1], picked[2]];
 }
 
+export function shuffleWithSeed<T>(items: T[], seed: number): T[] {
+  const copy = [...items];
+  let s = (Math.floor(seed) + 0x6d2b79f5) | 0;
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    const rand = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    const j = Math.floor(rand * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 export function makeMcq(params: {
   id: string;
   chapterId: string;

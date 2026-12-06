@@ -30,6 +30,33 @@ rules_version = '2';
 //   - elapsedSeconds: int (required, immutable) - Duration spent on exam
 //   - submittedAt: string | timestamp (required, immutable) - Submission timestamp
 //   - questionResults: list<map> (required, immutable) - Per-question grading details
+//   - assignmentCode: string (optional, immutable) - Linked assignment short code
+//   - assignmentTitle: string (optional, immutable) - Linked assignment title
+//
+// Collection: assignments
+// Document ID: {code} (short uppercase alphanumeric assignment code)
+// Write path: Server-only via Firebase Admin SDK (Next.js API Routes)
+// Fields (matching AssignmentRecord in src/types/exam.ts):
+//   - code: string (required, immutable) - Short assignment code matching document ID
+//   - mode: string (required, 'exam' | 'chapter') - Assignment mode
+//   - title: string (required) - Assignment title
+//   - subject: string (required, 'toan' | 'vat-li') - Subject identifier
+//   - term: string (required, 'gk1' | 'ck1') - Term identifier
+//   - examId: string (optional) - Source exam ID when mode == 'exam'
+//   - chapterIds: list<string> (required) - Selected chapter IDs
+//   - questionIds: list<string> (required) - Selected question IDs for chapter mode
+//   - mcqCount: int (required) - Number of MCQ questions
+//   - tfCount: int (required) - Number of True/False questions
+//   - shortCount: int (required) - Number of short-answer questions
+//   - durationMinutes: int (required) - Time limit in minutes
+//   - targetClass: string (required) - Target class label
+//   - instructions: string (required) - Teacher instructions for students
+//   - showSolutionsAfterSubmit: bool (required) - Reveal explanations after grading
+//   - isActive: bool (required) - Whether assignment link is active
+//   - expiresAt: string | null (optional) - ISO expiration timestamp or null
+//   - createdAt: string | timestamp (required, immutable) - Creation timestamp
+//   - createdByEmail: string (required, immutable, PII) - Creator admin email
+//   - submissionCount: int (optional) - Cached submission counter
 //
 // Collection: admins
 // Document ID: {uid} (Firebase Auth UID of an authorized administrator)
@@ -75,6 +102,15 @@ service cloud.firestore {
     // - Client-side creates and updates are strictly denied to prevent score tampering or DB spam.
     // - Only verified admins can read/list or delete submission records.
     match /submissions/{submissionId} {
+      allow read, delete: if isAdmin();
+      allow create, update: if false;
+    }
+
+    // Teacher/admin-created assignment links:
+    // - Server API routes and Server Components (/giao-bai/[code]) use Firebase Admin SDK.
+    // - Client-side creates and updates are strictly denied to prevent tampering or link spoofing.
+    // - Only verified admins can read/list or delete assignment records directly.
+    match /assignments/{code} {
       allow read, delete: if isAdmin();
       allow create, update: if false;
     }

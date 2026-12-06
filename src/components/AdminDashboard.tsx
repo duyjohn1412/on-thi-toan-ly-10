@@ -12,6 +12,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { MathText } from '@/components/MathText';
 import {
   isFirebaseClientConfigured,
   signInAdmin,
@@ -19,7 +20,7 @@ import {
   subscribeAuthState,
 } from '@/lib/firebase-client';
 import { escapeCsvCell } from '@/lib/security';
-import type { SubmissionRecord } from '@/types/exam';
+import type { OptionKey, StatementId, SubmissionRecord } from '@/types/exam';
 
 interface AdminStats {
   totalCount: number;
@@ -30,6 +31,7 @@ interface AdminStats {
   topMissedQuestions: {
     questionId: string;
     examTitle: string;
+    prompt?: string;
     wrongCount: number;
     attempts: number;
   }[];
@@ -41,7 +43,11 @@ function formatDuration(sec: number): string {
   return `${m}p ${String(s).padStart(2, '0')}s`;
 }
 
-export function AdminDashboard() {
+export function AdminDashboard({
+  initialAssignmentCode = '',
+}: {
+  initialAssignmentCode?: string;
+}) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
@@ -53,6 +59,7 @@ export function AdminDashboard() {
 
   const [subject, setSubject] = useState('');
   const [term, setTerm] = useState('');
+  const [assignmentCode, setAssignmentCode] = useState(initialAssignmentCode);
   const [studentClass, setStudentClass] = useState('');
   const [search, setSearch] = useState('');
 
@@ -62,6 +69,7 @@ export function AdminDashboard() {
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
 
   const [selectedRecord, setSelectedRecord] = useState<SubmissionRecord | null>(null);
+  const [onlyWrongInDetail, setOnlyWrongInDetail] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<SubmissionRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -85,6 +93,7 @@ export function AdminDashboard() {
         const params = new URLSearchParams();
         if (subject) params.set('subject', subject);
         if (term) params.set('term', term);
+        if (assignmentCode) params.set('assignmentCode', assignmentCode);
         if (studentClass.trim()) params.set('studentClass', studentClass.trim());
         if (search.trim()) params.set('search', search.trim());
 
@@ -103,7 +112,7 @@ export function AdminDashboard() {
         setLoading(false);
       }
     },
-    [subject, term, studentClass, search]
+    [subject, term, assignmentCode, studentClass, search]
   );
 
   useEffect(() => {
@@ -115,6 +124,7 @@ export function AdminDashboard() {
         const params = new URLSearchParams();
         if (subject) params.set('subject', subject);
         if (term) params.set('term', term);
+        if (assignmentCode) params.set('assignmentCode', assignmentCode);
         if (studentClass.trim()) params.set('studentClass', studentClass.trim());
         if (search.trim()) params.set('search', search.trim());
 
@@ -143,7 +153,7 @@ export function AdminDashboard() {
     return () => {
       cancelled = true;
     };
-  }, [user, subject, term, studentClass, search]);
+  }, [user, subject, term, assignmentCode, studentClass, search]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -436,14 +446,21 @@ export function AdminDashboard() {
                 {stats.topMissedQuestions.map((m) => (
                   <li
                     key={`${m.examTitle}-${m.questionId}`}
-                    className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2"
+                    className="rounded-lg bg-slate-50 px-3 py-2"
                   >
-                    <span className="truncate text-slate-800">
-                      <code className="font-mono font-semibold">{m.questionId}</code> · {m.examTitle}
-                    </span>
-                    <span className="shrink-0 font-semibold text-rose-700">
-                      Sai {m.wrongCount}/{m.attempts}
-                    </span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-slate-800">
+                        <code className="font-mono font-semibold">{m.questionId}</code> · {m.examTitle}
+                      </span>
+                      <span className="shrink-0 font-semibold text-rose-700">
+                        Sai {m.wrongCount}/{m.attempts}
+                      </span>
+                    </div>
+                    {m.prompt && (
+                      <div className="mt-1 line-clamp-2 text-[11px] text-slate-600">
+                        <MathText text={m.prompt} />
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -454,6 +471,20 @@ export function AdminDashboard() {
 
       {/* Filter Toolbar */}
       <search className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        {assignmentCode && (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-blue-50 px-3.5 py-2 text-xs text-blue-900">
+            <span>
+              Đang lọc theo mã link giao bài: <strong className="font-mono">{assignmentCode}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => setAssignmentCode('')}
+              className="rounded-lg bg-white px-2.5 py-1 font-semibold text-blue-700 ring-1 ring-blue-200 hover:bg-blue-100"
+            >
+              Xem tất cả bài nộp
+            </button>
+          </div>
+        )}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <select
             aria-label="Lọc theo môn"
@@ -548,9 +579,24 @@ export function AdminDashboard() {
                       )}
                     </td>
                     <td className="px-3 py-2.5 text-slate-700">{sub.studentClass}</td>
-                    <td className="px-3 py-2.5 text-slate-700">{sub.examTitle}</td>
+                    <td className="px-3 py-2.5 text-slate-700">
+                      {sub.examTitle}
+                      {sub.assignmentCode && (
+                        <span className="mt-0.5 block font-mono text-[11px] text-blue-700">
+                          Link: {sub.assignmentCode}
+                        </span>
+                      )}
+                    </td>
                     <td className="px-3 py-2.5 font-mono font-bold text-blue-700">
                       {sub.score.toFixed(2)}
+                      {sub.maxScore && sub.maxScore !== 10 ? (
+                        <span className="text-[11px] font-normal text-slate-500">
+                          /{sub.maxScore.toFixed(1)}
+                        </span>
+                      ) : null}
+                      <span className="block font-sans text-[11px] font-medium text-rose-600">
+                        Sai {sub.totalQuestions - sub.correctCount}/{sub.totalQuestions} câu
+                      </span>
                     </td>
                     <td className="px-3 py-2.5 text-slate-600">
                       {formatDuration(sub.elapsedSeconds)}
@@ -564,6 +610,7 @@ export function AdminDashboard() {
                           type="button"
                           onClick={() => {
                             setSelectedRecord(sub);
+                            setOnlyWrongInDetail(false);
                             detailDialogRef.current?.showModal();
                           }}
                           className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
@@ -595,56 +642,252 @@ export function AdminDashboard() {
       <dialog
         ref={detailDialogRef}
         aria-labelledby="detail-dialog-title"
-        className="m-auto max-h-[85vh] w-[min(94vw,680px)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl"
+        className="m-auto max-h-[88vh] w-[min(95vw,840px)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl"
       >
-        {selectedRecord && (
-          <div>
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-              <div>
-                <h1 id="detail-dialog-title" className="text-lg font-bold text-slate-900">
-                  Bài làm của {selectedRecord.studentName} ({selectedRecord.studentClass})
-                </h1>
-                <p className="text-xs text-slate-600">
-                  {selectedRecord.examTitle} · Tổng điểm:{' '}
-                  <strong>{selectedRecord.score.toFixed(2)}/10</strong> (P.I:{' '}
-                  {selectedRecord.part1Score.toFixed(2)}, P.II:{' '}
-                  {selectedRecord.part2Score.toFixed(2)}, P.III:{' '}
-                  {selectedRecord.part3Score.toFixed(2)})
-                </p>
-              </div>
-              <button
-                type="button"
-                autoFocus
-                onClick={() => detailDialogRef.current?.close()}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Đóng
-              </button>
-            </div>
+        {selectedRecord && (() => {
+          const totalQ = selectedRecord.questionResults.length;
+          const wrongItems = selectedRecord.questionResults
+            .map((qr, idx) => ({ qr, idx }))
+            .filter(({ qr }) => !qr.isCorrect);
+          const displayed = onlyWrongInDetail
+            ? wrongItems
+            : selectedRecord.questionResults.map((qr, idx) => ({ qr, idx }));
+          const maxScoreNum = selectedRecord.maxScore ?? 10;
 
-            <div className="mt-4 space-y-2 text-xs">
-              {selectedRecord.questionResults.map((qr, i) => (
-                <div
-                  key={qr.questionId}
-                  className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 ${
-                    qr.isCorrect
-                      ? 'border-emerald-200 bg-emerald-50/60'
-                      : 'border-rose-200 bg-rose-50/60'
+          return (
+            <div>
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                  <h1 id="detail-dialog-title" className="text-lg font-bold text-slate-900">
+                    Bài làm của {selectedRecord.studentName} ({selectedRecord.studentClass})
+                  </h1>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    {selectedRecord.examTitle}
+                    {selectedRecord.assignmentCode ? (
+                      <> · Link: <code className="font-mono font-semibold text-blue-700">{selectedRecord.assignmentCode}</code></>
+                    ) : null}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-700">
+                    Tổng điểm:{' '}
+                    <strong className="text-blue-700">
+                      {selectedRecord.score.toFixed(2)}/{maxScoreNum.toFixed(maxScoreNum % 1 === 0 ? 0 : 2)}
+                    </strong>{' '}
+                    (P.I: {selectedRecord.part1Score.toFixed(2)}, P.II:{' '}
+                    {selectedRecord.part2Score.toFixed(2)}, P.III:{' '}
+                    {selectedRecord.part3Score.toFixed(2)}) · Đúng trọn vẹn{' '}
+                    <strong>
+                      {selectedRecord.correctCount}/{selectedRecord.totalQuestions}
+                    </strong>{' '}
+                    câu
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={() => detailDialogRef.current?.close()}
+                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Đóng
+                </button>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  aria-pressed={!onlyWrongInDetail}
+                  onClick={() => setOnlyWrongInDetail(false)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    !onlyWrongInDetail
+                      ? 'bg-slate-900 text-white'
+                      : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  <span>
-                    <strong>Câu {i + 1}</strong> ({qr.type.toUpperCase()} · {qr.questionId})
-                  </span>
-                  <span>
-                    Chọn: <code>{JSON.stringify(qr.studentAnswer)}</code> | Đáp án:{' '}
-                    <code>{JSON.stringify(qr.correctAnswer)}</code> ·{' '}
-                    <strong>+{qr.score.toFixed(2)}đ</strong>
-                  </span>
+                  Tất cả câu ({totalQ})
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={onlyWrongInDetail}
+                  onClick={() => setOnlyWrongInDetail(true)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    onlyWrongInDetail
+                      ? 'bg-rose-600 text-white'
+                      : 'border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100'
+                  }`}
+                >
+                  Chỉ xem câu sai / chưa trọn điểm ({wrongItems.length})
+                </button>
+              </div>
+
+              {displayed.length === 0 ? (
+                <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center text-xs font-medium text-emerald-800">
+                  Học sinh làm đúng trọn vẹn tất cả các câu!
                 </div>
-              ))}
+              ) : (
+                <div className="mt-4 space-y-3 text-xs">
+                  {displayed.map(({ qr, idx }) => (
+                    <div
+                      key={qr.questionId}
+                      className={`rounded-xl border p-3.5 ${
+                        qr.isCorrect
+                          ? 'border-emerald-200 bg-emerald-50/40'
+                          : qr.score > 0
+                            ? 'border-amber-200 bg-amber-50/40'
+                            : 'border-rose-200 bg-rose-50/50'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded bg-slate-900 px-2 py-0.5 font-bold text-white">
+                            Câu {idx + 1}
+                          </span>
+                          <span className="font-mono text-[11px] text-slate-500">
+                            {qr.type.toUpperCase()} · {qr.questionId}
+                          </span>
+                          {qr.lesson && <span className="text-[11px] text-slate-600">· {qr.lesson}</span>}
+                        </div>
+                        <span
+                          className={`font-bold ${
+                            qr.isCorrect
+                              ? 'text-emerald-700'
+                              : qr.score > 0
+                                ? 'text-amber-700'
+                                : 'text-rose-700'
+                          }`}
+                        >
+                          {qr.isCorrect
+                            ? 'Đúng'
+                            : qr.score > 0
+                              ? `Đúng ${qr.tfMatchedCount ?? '?'}/4 ý`
+                              : 'Sai'}{' '}
+                          (+{qr.score.toFixed(2)}đ)
+                        </span>
+                      </div>
+
+                      {qr.prompt && (
+                        <div className="mt-2.5 text-sm leading-relaxed text-slate-900">
+                          <MathText text={qr.prompt} />
+                        </div>
+                      )}
+
+                      {qr.type === 'mcq' && (
+                        <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                          {(() => {
+                            const studentOpt = typeof qr.studentAnswer === 'string' ? (qr.studentAnswer as OptionKey) : null;
+                            const correctOpt = typeof qr.correctAnswer === 'string' ? (qr.correctAnswer as OptionKey) : null;
+                            return (
+                              <>
+                                <div
+                                  className={`rounded-lg border px-2.5 py-2 ${
+                                    qr.isCorrect
+                                      ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                                      : 'border-rose-300 bg-white text-rose-900'
+                                  }`}
+                                >
+                                  <span className="font-semibold">Học sinh chọn: </span>
+                                  {studentOpt ? (
+                                    <span>
+                                      <strong>{studentOpt}.</strong>{' '}
+                                      {qr.options?.[studentOpt] ? (
+                                        <MathText text={qr.options[studentOpt]} />
+                                      ) : null}
+                                    </span>
+                                  ) : (
+                                    <span className="italic text-slate-500">(Bỏ trống)</span>
+                                  )}
+                                </div>
+                                <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-2 text-emerald-950">
+                                  <span className="font-semibold">Đáp án đúng: </span>
+                                  {correctOpt ? (
+                                    <span>
+                                      <strong>{correctOpt}.</strong>{' '}
+                                      {qr.options?.[correctOpt] ? (
+                                        <MathText text={qr.options[correctOpt]} />
+                                      ) : null}
+                                    </span>
+                                  ) : null}
+                                </div>
+                              </>
+                            );
+                          })()}
+                        </div>
+                      )}
+
+                      {qr.type === 'tf' && (
+                        <div className="mt-2.5 space-y-1.5">
+                          {(['a', 'b', 'c', 'd'] as StatementId[]).map((sid) => {
+                            const stmtObj = qr.statements?.find((s) => s.id === sid);
+                            const correctBool = (qr.correctAnswer as Record<StatementId, boolean> | null)?.[sid];
+                            const studentBool = (qr.studentAnswer as Record<string, boolean> | null)?.[sid];
+                            const matched = studentBool === correctBool;
+                            return (
+                              <div
+                                key={sid}
+                                className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 ${
+                                  matched
+                                    ? 'border-emerald-200 bg-white'
+                                    : 'border-rose-300 bg-rose-50'
+                                }`}
+                              >
+                                <div className="flex-1 text-slate-800">
+                                  <strong className="mr-1.5">{sid})</strong>
+                                  {stmtObj ? <MathText text={stmtObj.text} /> : null}
+                                </div>
+                                <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold">
+                                  <span className="rounded bg-slate-100 px-2 py-0.5 text-slate-700">
+                                    HS:{' '}
+                                    {typeof studentBool === 'boolean'
+                                      ? studentBool
+                                        ? 'Đúng'
+                                        : 'Sai'
+                                      : 'Trống'}
+                                  </span>
+                                  <span className="rounded bg-emerald-600 px-2 py-0.5 text-white">
+                                    ĐA: {correctBool ? 'Đúng' : 'Sai'}
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {qr.type === 'short' && (
+                        <div className="mt-2.5 flex flex-wrap gap-2">
+                          <div
+                            className={`rounded-lg border px-2.5 py-1.5 ${
+                              qr.isCorrect
+                                ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                                : 'border-rose-300 bg-white text-rose-900'
+                            }`}
+                          >
+                            <span>Học sinh nhập: </span>
+                            <strong className="font-mono">
+                              {qr.studentAnswer ? String(qr.studentAnswer) : '(Bỏ trống)'}
+                            </strong>
+                          </div>
+                          <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-emerald-950">
+                            <span>Đáp án chuẩn: </span>
+                            <strong className="font-mono">
+                              {String(qr.correctAnswer)}
+                              {qr.unit ? ` ${qr.unit}` : ''}
+                            </strong>
+                          </div>
+                        </div>
+                      )}
+
+                      {qr.explanation && (
+                        <div className="mt-2.5 rounded-lg border border-blue-100 bg-blue-50/70 px-3 py-2 text-slate-800">
+                          <strong className="text-blue-900">Giải thích: </strong>
+                          <MathText text={qr.explanation} />
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-          </div>
-        )}
+          );
+        })()}
       </dialog>
 
       {/* Delete Confirmation Dialog */}

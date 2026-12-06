@@ -1,5 +1,5 @@
 import type { Exam, Question } from '@/types/exam';
-import { fmtNum, makeMcq, makeShort, makeTf, uniqueWrongs } from './helpers';
+import { fmtNum, makeMcq, makeShort, makeTf, shuffleWithSeed, uniqueWrongs } from './helpers';
 
 const EXAM_TITLES = [
   'Đề thi Cuối HK1 Vật lí 10 — Đề số 01 (Sở GD&ĐT Hà Nội)',
@@ -537,20 +537,38 @@ export const LY_CK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
     explanation: `$P_x = mg\\sin 30^\\circ = ${incPx}\\text{ N}$; $a = g\\sin 30^\\circ = 5\\text{ m/s}^2$; $s = \\dfrac{1}{2}at^2 \\Rightarrow t = \\sqrt{\\dfrac{2\\cdot 10}{5}} = 2\\text{ s}$. Ý (b) sai vì $N = mg\\cos 30^\\circ = ${incM * 5}\\sqrt{3}\\text{ N}$.`,
   });
 
-  // TF4 (Ch.II & Ch.III integrated): Braking by friction
+  // TF4 (Ch.II & Ch.III integrated): 10 diverse braking-by-friction cases
+  const brakeCases = [
+    { surface: 'mặt sàn gỗ nằm ngang', m: 2, v0: 10, mu: 0.25 },
+    { surface: 'mặt đường bê tông phẳng', m: 4, v0: 12, mu: 0.3 },
+    { surface: 'mặt bàn thí nghiệm nằm ngang', m: 1, v0: 8, mu: 0.2 },
+    { surface: 'mặt sân gạch nằm ngang', m: 5, v0: 15, mu: 0.25 },
+    { surface: 'mặt băng phẳng', m: 3, v0: 6, mu: 0.1 },
+    { surface: 'mặt đường nhựa nằm ngang', m: 10, v0: 16, mu: 0.4 },
+    { surface: 'mặt sàn đá hoa nằm ngang', m: 2, v0: 9, mu: 0.15 },
+    { surface: 'mặt ván gỗ phẳng', m: 4, v0: 10, mu: 0.2 },
+    { surface: 'mặt sàn xi măng nằm ngang', m: 5, v0: 14, mu: 0.35 },
+    { surface: 'mặt bàn thép nhẵn mờ', m: 3, v0: 12, mu: 0.2 },
+  ];
+  const bc = brakeCases[idx];
+  const bcF = Math.round(bc.mu * bc.m * 10 * 100) / 100;
+  const bcA = Math.round(bc.mu * 10 * 100) / 100;
+  const bcT = Math.round((bc.v0 / bcA) * 100) / 100;
+  const bcS = Math.round(((bc.v0 * bc.v0) / (2 * bcA)) * 100) / 100;
+  const wrongStopDist = idx % 2 === 0 ? bcS * 2 : Math.round((bcS + 5) * 100) / 100;
   const tf4 = makeTf({
     id: `${prefix}-tf4`,
     chapterId: 'ly-c3',
     lesson: 'Bài 18 & 20. Lực ma sát và chuyển động chậm dần',
     difficulty: 'van-dung',
-    prompt: `Một vật khối lượng $2\\text{ kg}$ đang trượt trên mặt sàn nằm ngang với tốc độ $v_0 = 10\\text{ m/s}$ thì ngừng tác dụng lực đẩy, vật chỉ còn chịu lực ma sát trượt với hệ số $\\mu = 0{,}25$ (lấy $g = 10\\text{ m/s}^2$). Xét tính đúng, sai của các khẳng định sau:`,
+    prompt: `Một vật khối lượng $${bc.m}\\text{ kg}$ đang trượt trên ${bc.surface} với tốc độ ban đầu $v_0 = ${bc.v0}\\text{ m/s}$ thì ngừng tác dụng lực đẩy, vật chỉ còn chịu lực ma sát trượt với hệ số $\\mu = ${fmtNum(bc.mu, 2)}$ (lấy $g = 10\\text{ m/s}^2$). Xét tính đúng, sai của các khẳng định sau:`,
     statements: [
-      { text: `Độ lớn lực ma sát trượt tác dụng lên vật là $5\\text{ N}$.`, isTrue: true },
-      { text: `Độ lớn gia tốc chậm dần đều của vật là $2{,}5\\text{ m/s}^2$.`, isTrue: true },
-      { text: `Thời gian vật đi tiếp đến khi dừng hẳn là $4\\text{ s}$.`, isTrue: true },
-      { text: `Quãng đường vật trượt thêm được cho đến khi dừng hẳn là $40\\text{ m}$.`, isTrue: false }, // 20 m
+      { text: `Độ lớn lực ma sát trượt tác dụng lên vật là $${fmtNum(bcF, 2)}\\text{ N}$.`, isTrue: true },
+      { text: `Độ lớn gia tốc chậm dần đều của vật là $${fmtNum(bcA, 2)}\\text{ m/s}^2$.`, isTrue: true },
+      { text: `Thời gian vật đi tiếp đến khi dừng hẳn là $${fmtNum(bcT, 2)}\\text{ s}$.`, isTrue: true },
+      { text: `Quãng đường vật trượt thêm được cho đến khi dừng hẳn là $${fmtNum(wrongStopDist, 2)}\\text{ m}$.`, isTrue: false },
     ],
-    explanation: `$F_{\\text{mst}} = \\mu mg = 0{,}25\\cdot 2\\cdot 10 = 5\\text{ N}$; $a = -\\mu g = -2{,}5\\text{ m/s}^2$; $t = \\dfrac{10}{2{,}5} = 4\\text{ s}$; $s = \\dfrac{10^2}{2\\cdot 2{,}5} = 20\\text{ m}$ (ý d sai).`,
+    explanation: `$F_{\\text{mst}} = \\mu mg = ${fmtNum(bcF, 2)}\\text{ N}$; $a = -\\mu g = -${fmtNum(bcA, 2)}\\text{ m/s}^2$; $t = \\dfrac{v_0}{|a|} = ${fmtNum(bcT, 2)}\\text{ s}$; $s = \\dfrac{v_0^2}{2|a|} = ${fmtNum(bcS, 2)}\\text{ m}$ (ý d sai).`,
   });
 
   // Short 1 (Ch.III): Resultant force of F1, F2 at 60°
@@ -668,34 +686,15 @@ export const LY_CK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
   });
 
   const questions: Question[] = [
-    q1,
-    q2,
-    q3,
-    q4,
-    q5,
-    q6,
-    q7,
-    q8,
-    q9,
-    q10,
-    q11,
-    q12,
-    q13,
-    q14,
-    q15,
-    q16,
-    q17,
-    q18,
+    ...shuffleWithSeed(
+      [q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18],
+      idx + 501
+    ),
     tf1,
     tf2,
     tf3,
     tf4,
-    s1,
-    s2,
-    s3,
-    s4,
-    s5,
-    s6,
+    ...shuffleWithSeed([s1, s2, s3, s4, s5, s6], idx + 601),
   ];
 
   return {

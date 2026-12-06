@@ -130,6 +130,11 @@ export interface GradedQuestionResult {
   correctAnswer: OptionKey | Record<StatementId, boolean> | string;
   explanation: string;
   tfMatchedCount?: number;
+  prompt?: string;
+  lesson?: string;
+  options?: Record<OptionKey, string>;
+  statements?: { id: StatementId; text: string }[];
+  unit?: string;
 }
 
 export interface GradeSummary {
@@ -146,6 +151,7 @@ export interface GradeSummary {
   correctCount: number;
   totalQuestions: number;
   results: GradedQuestionResult[];
+  solutionsHidden?: boolean;
 }
 
 export interface SubmissionRecord {
@@ -160,6 +166,7 @@ export interface SubmissionRecord {
   term: Term;
   category: CategoryId;
   score: number;
+  maxScore?: number;
   part1Score: number;
   part2Score: number;
   part3Score: number;
@@ -168,4 +175,31 @@ export interface SubmissionRecord {
   elapsedSeconds: number;
   submittedAt: string;
   questionResults: GradedQuestionResult[];
+  assignmentCode?: string;
+  assignmentTitle?: string;
+}
+
+export type AssignmentMode = 'exam' | 'chapter';
+
+export interface AssignmentRecord {
+  code: string;
+  mode: AssignmentMode;
+  title: string;
+  subject: Subject;
+  term: Term;
+  examId?: string;
+  chapterIds: string[];
+  questionIds: string[];
+  mcqCount: number;
+  tfCount: number;
+  shortCount: number;
+  durationMinutes: number;
+  targetClass: string;
+  instructions: string;
+  showSolutionsAfterSubmit: boolean;
+  isActive: boolean;
+  expiresAt: string | null;
+  createdAt: string;
+  createdByEmail: string;
+  submissionCount?: number;
 }

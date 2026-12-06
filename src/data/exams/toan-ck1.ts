@@ -1,5 +1,5 @@
 import type { Exam, Question } from '@/types/exam';
-import { fmtNum, makeMcq, makeShort, makeTf, uniqueWrongs } from './helpers';
+import { fmtNum, makeMcq, makeShort, makeTf, shuffleWithSeed, uniqueWrongs } from './helpers';
 
 const EXAM_TITLES = [
   'Đề thi Cuối HK1 Toán 10 — Đề số 01 (Sở GD&ĐT Hà Nội)',
@@ -390,21 +390,81 @@ export const TOAN_CK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
     explanation: `(a) Đúng; (b) $\\overrightarrow{AB}\\cdot\\overrightarrow{AC} = ${dxAB}\\cdot 0 + 0\\cdot ${dyAC} = 0$ nên vuông tại $A$ (Đúng); (c) Sai vì $BC = \\sqrt{${bcLenSq}}$ chứ không phải $${bcLenSq}$; (d) $\\overrightarrow{AB} = \\overrightarrow{CD} = (${dxAB};0)$ và $\\widehat{A}=90^\\circ$ nên $ABDC$ là hình chữ nhật (Đúng).`,
   });
 
-  // TF2 (Ch.IV): Vector decomposition in triangle / parallelogram
-  const tf2 = makeTf({
-    id: `${prefix}-tf2`,
-    chapterId: 'toan-c4',
-    lesson: 'Bài 9. Tích của một vectơ với một số',
-    difficulty: 'van-dung',
-    prompt: `Cho tam giác $ABC$ có $M$ là trung điểm $BC$, $I$ là trung điểm $AM$ và $G$ là trọng tâm tam giác $ABC$. Xét tính đúng, sai của các khẳng định sau:`,
-    statements: [
-      { text: `$\\overrightarrow{AB} + \\overrightarrow{AC} = 2\\overrightarrow{AM}$.`, isTrue: true },
-      { text: `$\\overrightarrow{BI} = \\dfrac{1}{2}\\overrightarrow{BA} + \\dfrac{1}{4}\\overrightarrow{BC}$.`, isTrue: true },
-      { text: `$\\overrightarrow{AG} = \\dfrac{1}{3}(\\overrightarrow{AB} + \\overrightarrow{AC})$.`, isTrue: true },
-      { text: `$\\overrightarrow{GB} + \\overrightarrow{GC} = \\overrightarrow{GA}$.`, isTrue: false }, // = -GA = AG
-    ],
-    explanation: `(a) Tính chất trung điểm (Đúng); (b) $2\\overrightarrow{BI} = \\overrightarrow{BA} + \\overrightarrow{BM} = \\overrightarrow{BA} + \\dfrac{1}{2}\\overrightarrow{BC}$ (Đúng); (c) $\\overrightarrow{AG} = \\dfrac{2}{3}\\overrightarrow{AM} = \\dfrac{1}{3}(\\overrightarrow{AB}+\\overrightarrow{AC})$ (Đúng); (d) Sai vì $\\overrightarrow{GB}+\\overrightarrow{GC} = -\\overrightarrow{GA} = \\overrightarrow{AG}$.`,
-  });
+  // TF2 (Ch.IV): 5 distinct geometric vector setups cycled via idx % 5
+  const tf2Variant = idx % 5;
+  const tf2Configs = [
+    makeTf({
+      id: `${prefix}-tf2`,
+      chapterId: 'toan-c4',
+      lesson: 'Bài 9. Tích của một vectơ với một số',
+      difficulty: 'van-dung',
+      prompt: `Cho tam giác $ABC$ có $M$ là trung điểm $BC$, $I$ là trung điểm $AM$ và $G$ là trọng tâm tam giác $ABC$. Xét tính đúng, sai của các khẳng định sau:`,
+      statements: [
+        { text: `$\\overrightarrow{AB} + \\overrightarrow{AC} = 2\\overrightarrow{AM}$.`, isTrue: true },
+        { text: `$\\overrightarrow{BI} = \\dfrac{1}{2}\\overrightarrow{BA} + \\dfrac{1}{4}\\overrightarrow{BC}$.`, isTrue: true },
+        { text: `$\\overrightarrow{AG} = \\dfrac{1}{3}(\\overrightarrow{AB} + \\overrightarrow{AC})$.`, isTrue: true },
+        { text: `$\\overrightarrow{GB} + \\overrightarrow{GC} = \\overrightarrow{GA}$.`, isTrue: false },
+      ],
+      explanation: `(a) Tính chất trung điểm (Đúng); (b) $2\\overrightarrow{BI} = \\overrightarrow{BA} + \\overrightarrow{BM} = \\overrightarrow{BA} + \\dfrac{1}{2}\\overrightarrow{BC}$ (Đúng); (c) $\\overrightarrow{AG} = \\dfrac{2}{3}\\overrightarrow{AM} = \\dfrac{1}{3}(\\overrightarrow{AB}+\\overrightarrow{AC})$ (Đúng); (d) Sai vì $\\overrightarrow{GB}+\\overrightarrow{GC} = -\\overrightarrow{GA} = \\overrightarrow{AG}$.`,
+    }),
+    makeTf({
+      id: `${prefix}-tf2`,
+      chapterId: 'toan-c4',
+      lesson: 'Bài 8–9. Tổng hiệu và tích một số với vectơ',
+      difficulty: 'van-dung',
+      prompt: `Cho hình bình hành $ABCD$ có tâm $O$ và $M$ là trung điểm cạnh $BC$. Xét tính đúng, sai của các khẳng định sau:`,
+      statements: [
+        { text: `$\\overrightarrow{AB} + \\overrightarrow{AD} = \\overrightarrow{AC}$.`, isTrue: true },
+        { text: `$\\overrightarrow{OA} + \\overrightarrow{OB} + \\overrightarrow{OC} + \\overrightarrow{OD} = \\vec{0}$.`, isTrue: true },
+        { text: `$\\overrightarrow{AM} = \\overrightarrow{AB} + \\dfrac{1}{2}\\overrightarrow{AD}$.`, isTrue: true },
+        { text: `$\\overrightarrow{AB} - \\overrightarrow{AD} = \\overrightarrow{BD}$.`, isTrue: false },
+      ],
+      explanation: `(a) Quy tắc hình bình hành (Đúng); (b) $O$ là trung điểm $AC$ và $BD$ nên tổng bốn vectơ bằng $\\vec{0}$ (Đúng); (c) $\\overrightarrow{AM} = \\overrightarrow{AB} + \\overrightarrow{BM} = \\overrightarrow{AB} + \\dfrac{1}{2}\\overrightarrow{AD}$ (Đúng); (d) Sai vì $\\overrightarrow{AB} - \\overrightarrow{AD} = \\overrightarrow{DB}$.`,
+    }),
+    makeTf({
+      id: `${prefix}-tf2`,
+      chapterId: 'toan-c4',
+      lesson: 'Bài 10–11. Vectơ và tích vô hướng trong hình học',
+      difficulty: 'van-dung',
+      prompt: `Cho hình chữ nhật $ABCD$ tâm $O$ có $AB = 6$, $AD = 8$. Xét tính đúng, sai của các khẳng định sau:`,
+      statements: [
+        { text: `$|\\overrightarrow{AB} + \\overrightarrow{AD}| = 10$.`, isTrue: true },
+        { text: `$\\overrightarrow{AB} \\cdot \\overrightarrow{AD} = 0$.`, isTrue: true },
+        { text: `$|\\overrightarrow{AC} - \\overrightarrow{AD}| = 6$.`, isTrue: true },
+        { text: `$|\\overrightarrow{OA} + \\overrightarrow{OB}| = 8$.`, isTrue: true },
+      ],
+      explanation: `(a) $|\\overrightarrow{AC}| = \\sqrt{6^2+8^2} = 10$ (Đúng); (b) $AB \\perp AD$ nên tích vô hướng bằng $0$ (Đúng); (c) $\\overrightarrow{AC} - \\overrightarrow{AD} = \\overrightarrow{DC}$ có độ dài $6$ (Đúng); (d) $\\overrightarrow{OA} + \\overrightarrow{OB} = 2\\overrightarrow{OM}$ với $M$ là trung điểm $AB$, nên độ dài bằng $AD = 8$ (Đúng).`,
+    }),
+    makeTf({
+      id: `${prefix}-tf2`,
+      chapterId: 'toan-c4',
+      lesson: 'Bài 11. Tích vô hướng của hai vectơ',
+      difficulty: 'van-dung',
+      prompt: `Cho hình vuông $ABCD$ cạnh $a = 4$, tâm $O$. Xét tính đúng, sai của các khẳng định sau:`,
+      statements: [
+        { text: `$\\overrightarrow{AC} \\cdot \\overrightarrow{BD} = 0$.`, isTrue: true },
+        { text: `$\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = 16$.`, isTrue: true },
+        { text: `$|\\overrightarrow{AB} + \\overrightarrow{AC}| = 4\\sqrt{5}$.`, isTrue: true },
+        { text: `$|\\overrightarrow{AB} - \\overrightarrow{BC}| = 8$.`, isTrue: false },
+      ],
+      explanation: `(a) Hai đường chéo hình vuông vuông góc (Đúng); (b) $\\overrightarrow{AB}\\cdot\\overrightarrow{AC} = AB\\cdot AC\\cdot\\cos 45^\\circ = 4\\cdot 4\\sqrt{2}\\cdot\\dfrac{\\sqrt{2}}{2} = 16$ (Đúng); (c) $|\\overrightarrow{AB}+\\overrightarrow{AC}|^2 = 16 + 32 + 2\\cdot 16 = 80 \\Rightarrow |\\overrightarrow{AB}+\\overrightarrow{AC}| = 4\\sqrt{5}$ (Đúng); (d) $|\\overrightarrow{AB} - \\overrightarrow{BC}| = |\\overrightarrow{AB} + \\overrightarrow{DA}| = |\\overrightarrow{DB}| = 4\\sqrt{2}$ (Sai).`,
+    }),
+    makeTf({
+      id: `${prefix}-tf2`,
+      chapterId: 'toan-c4',
+      lesson: 'Bài 9. Tích của một vectơ với một số',
+      difficulty: 'van-dung',
+      prompt: `Cho hình thang $ABCD$ có hai đáy $AB$ và $CD$ thỏa mãn $AB = 2CD$, gọi $M$ là trung điểm của cạnh $AB$. Xét tính đúng, sai của các khẳng định sau:`,
+      statements: [
+        { text: `$\\overrightarrow{AB} = 2\\overrightarrow{DC}$.`, isTrue: true },
+        { text: `Tứ giác $AMCD$ là hình bình hành nên $\\overrightarrow{AD} = \\overrightarrow{MC}$.`, isTrue: true },
+        { text: `$\\overrightarrow{AC} + \\overrightarrow{BD} = 3\\overrightarrow{DC}$.`, isTrue: false },
+        { text: `$\\overrightarrow{CM} = \\dfrac{1}{2}\\overrightarrow{CB} + \\dfrac{1}{2}\\overrightarrow{CA}$.`, isTrue: true },
+      ],
+      explanation: `(a) $\\overrightarrow{AB}$ và $\\overrightarrow{DC}$ cùng hướng và $AB = 2CD$ (Đúng); (b) $AM \\parallel CD$ và $AM = CD$ nên $AMCD$ là hình bình hành (Đúng); (c) Sai vì $\\overrightarrow{AC} + \\overrightarrow{DB} = 3\\overrightarrow{DC}$, còn $\\overrightarrow{AC}+\\overrightarrow{BD} = 2\\overrightarrow{BC} + \\overrightarrow{DC} \\ne 3\\overrightarrow{DC}$; (d) $M$ là trung điểm $AB$ nên $\\overrightarrow{CM} = \\dfrac{1}{2}(\\overrightarrow{CA}+\\overrightarrow{CB})$ (Đúng).`,
+    }),
+  ];
+  const tf2 = tf2Configs[tf2Variant];
 
   // TF3 (Ch.V): Statistics variance & std dev on a small clean dataset
   // 5 numbers centered at centerVal: [c-2d, c-d, c, c+d, c+2d] -> mean = c, variance = 2*d^2
@@ -540,28 +600,12 @@ export const TOAN_CK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
   });
 
   const questions: Question[] = [
-    q1,
-    q2,
-    q3,
-    q4,
-    q5,
-    q6,
-    q7,
-    q8,
-    q9,
-    q10,
-    q11,
-    q12,
+    ...shuffleWithSeed([q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12], idx + 301),
     tf1,
     tf2,
     tf3,
     tf4,
-    s1,
-    s2,
-    s3,
-    s4,
-    s5,
-    s6,
+    ...shuffleWithSeed([s1, s2, s3, s4, s5, s6], idx + 401),
   ];
 
   return {

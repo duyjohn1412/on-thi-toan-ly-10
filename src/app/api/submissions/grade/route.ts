@@ -4,6 +4,10 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getExamById } from '@/data/exams';
 import {
+  isAssignmentExpired,
+  resolveExamFromAssignment,
+} from '@/lib/assignments';
+import {
   getAdminDb,
   isFirebaseAdminConfigured,
   verifyStudentToken,
@@ -15,9 +19,11 @@ import {
   sanitizeText,
   verifyFetchMetadata,
 } from '@/lib/security';
+import type { AssignmentRecord, Exam } from '@/types/exam';
 
 const SubmissionSchema = z.object({
   examId: z.string().min(3).max(64),
+  assignmentCode: z.string().min(4).max(32).optional(),
   studentName: z.string().min(1).max(80),
   studentClass: z.string().min(1).max(30),
   studentContact: z.string().max(80).optional().default(''),
@@ -69,7 +75,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { examId, elapsedSeconds, answers } = parsed.data;
+  const { examId, assignmentCode, elapsedSeconds, answers } = parsed.data;
   const studentName = sanitizeText(parsed.data.studentName, 80);
   const studentClass = sanitizeText(parsed.data.studentClass, 30);
   const studentContact = sanitizeText(parsed.data.studentContact ?? '', 80);
@@ -81,7 +87,66 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const exam = getExamById(examId);
+  let exam: Exam | undefined | null = null;
+  let assignmentTitle: string | undefined;
+
+  if (assignmentCode) {
+    if (!isFirebaseAdminConfigured()) {
+      return NextResponse.json(
+        { error: 'Server chưa cấu hình Firebase Admin SDK cho link giao bài.' },
+        { status: 503 }
+      );
+    }
+    const db = getAdminDb();
+    if (!db) {
+      return NextResponse.json({ error: 'Không kết nối được Firestore.' }, { status: 503 });
+    }
+    const assignSnap = await db.collection('assignments').doc(assignmentCode).get();
+    if (!assignSnap.exists) {
+      return NextResponse.json({ error: 'Link giao bài không tồn tại.' }, { status: 404 });
+    }
+    const ad = assignSnap.data()!;
+    const record: AssignmentRecord = {
+      code: assignSnap.id,
+      mode: ad.mode === 'chapter' ? 'chapter' : 'exam',
+      title: String(ad.title || ''),
+      subject: ad.subject === 'vat-li' ? 'vat-li' : 'toan',
+      term: ad.term === 'ck1' ? 'ck1' : 'gk1',
+      examId: ad.examId ? String(ad.examId) : undefined,
+      chapterIds: Array.isArray(ad.chapterIds) ? ad.chapterIds.map(String) : [],
+      questionIds: Array.isArray(ad.questionIds) ? ad.questionIds.map(String) : [],
+      mcqCount: Number(ad.mcqCount || 0),
+      tfCount: Number(ad.tfCount || 0),
+      shortCount: Number(ad.shortCount || 0),
+      durationMinutes: Number(ad.durationMinutes || 45),
+      targetClass: String(ad.targetClass || ''),
+      instructions: String(ad.instructions || ''),
+      showSolutionsAfterSubmit: false,
+      isActive: ad.isActive !== false,
+      expiresAt: typeof ad.expiresAt === 'string' ? ad.expiresAt : null,
+      createdAt: '',
+      createdByEmail: String(ad.createdByEmail || ''),
+    };
+
+    if (!record.isActive) {
+      return NextResponse.json(
+        { error: 'Link giao bài này đã được giáo viên đóng lại.' },
+        { status: 403 }
+      );
+    }
+    if (isAssignmentExpired(record)) {
+      return NextResponse.json(
+        { error: 'Đã quá hạn nộp bài của link giao bài này.' },
+        { status: 403 }
+      );
+    }
+
+    exam = resolveExamFromAssignment(record);
+    assignmentTitle = record.title;
+  } else {
+    exam = getExamById(examId);
+  }
+
   if (!exam) {
     return NextResponse.json({ error: 'Đề thi không tồn tại.' }, { status: 404 });
   }
@@ -107,6 +172,7 @@ export async function POST(req: NextRequest) {
           term: exam.term,
           category: exam.category,
           score: grade.score,
+          maxScore: grade.maxScore,
           part1Score: grade.part1Score,
           part2Score: grade.part2Score,
           part3Score: grade.part3Score,
@@ -115,6 +181,7 @@ export async function POST(req: NextRequest) {
           elapsedSeconds,
           answers,
           questionResults: grade.results,
+          ...(assignmentCode ? { assignmentCode, assignmentTitle } : {}),
           submittedAt: FieldValue.serverTimestamp(),
         });
         submissionId = docRef.id;
@@ -123,6 +190,20 @@ export async function POST(req: NextRequest) {
         console.error('Firestore write failed:', err);
       }
     }
+  }
+
+  if (assignmentCode) {
+    return NextResponse.json({
+      submissionId,
+      savedToDatabase,
+      studentName,
+      studentClass,
+      elapsedSeconds,
+      assignmentBlindMode: true,
+      examTitle: exam.title,
+      totalQuestions: exam.questions.length,
+      grade: null,
+    });
   }
 
   return NextResponse.json({

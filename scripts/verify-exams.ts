@@ -216,8 +216,8 @@ function main() {
   }
 
   for (const [cat, count] of Object.entries(categoryCounts)) {
-    if (count < 15) {
-      errors.push(`Category ${cat} has only ${count} exams (minimum 15 required).`);
+    if (count < 20) {
+      errors.push(`Category ${cat} has only ${count} exams (minimum 20 required).`);
     }
   }
 

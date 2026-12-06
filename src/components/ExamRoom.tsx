@@ -27,6 +27,10 @@ import type {
 interface ExamRoomProps {
   exam: PublicExam;
   scopeSummary: string;
+  assignmentCode?: string;
+  defaultClass?: string;
+  instructions?: string;
+  showSolutionsAfterSubmit?: boolean;
 }
 
 interface SubmissionPayload {
@@ -35,7 +39,10 @@ interface SubmissionPayload {
   studentName: string;
   studentClass: string;
   elapsedSeconds: number;
-  grade: GradeSummary;
+  assignmentBlindMode?: boolean;
+  examTitle?: string;
+  totalQuestions?: number;
+  grade: GradeSummary | null;
 }
 
 type Phase = 'intro' | 'taking' | 'submitted';
@@ -47,13 +54,22 @@ function formatTimer(totalSec: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-export function ExamRoom({ exam, scopeSummary }: ExamRoomProps) {
-  const draftKey = `exam-draft:${exam.id}`;
+export function ExamRoom({
+  exam,
+  scopeSummary,
+  assignmentCode,
+  defaultClass = '',
+  instructions = '',
+  showSolutionsAfterSubmit = true,
+}: ExamRoomProps) {
+  const draftKey = assignmentCode
+    ? `exam-draft:assign-${assignmentCode}`
+    : `exam-draft:${exam.id}`;
   const totalSeconds = exam.durationMinutes * 60;
 
   const [phase, setPhase] = useState<Phase>('intro');
   const [studentName, setStudentName] = useState('');
-  const [studentClass, setStudentClass] = useState('');
+  const [studentClass, setStudentClass] = useState(defaultClass);
   const [studentContact, setStudentContact] = useState('');
   const [formError, setFormError] = useState('');
 
@@ -155,6 +171,7 @@ export function ExamRoom({ exam, scopeSummary }: ExamRoomProps) {
         },
         body: JSON.stringify({
           examId: exam.id,
+          ...(assignmentCode ? { assignmentCode } : {}),
           studentName: studentName.trim(),
           studentClass: studentClass.trim(),
           studentContact: studentContact.trim(),
@@ -187,6 +204,7 @@ export function ExamRoom({ exam, scopeSummary }: ExamRoomProps) {
     }
   }, [
     answers,
+    assignmentCode,
     draftKey,
     exam.id,
     remainingSeconds,
@@ -319,6 +337,20 @@ export function ExamRoom({ exam, scopeSummary }: ExamRoomProps) {
           <h1 className="mt-4 text-2xl font-bold text-slate-900">{exam.title}</h1>
           <p className="mt-2 text-sm text-slate-600">{scopeSummary}</p>
 
+          {instructions && (
+            <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3 text-sm text-blue-950">
+              <strong>Lời dặn của giáo viên:</strong> {instructions}
+            </div>
+          )}
+
+          {assignmentCode && (
+            <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs leading-relaxed text-amber-950">
+              <strong>Chế độ bài giao qua link:</strong> Sau khi nộp bài, hệ thống chỉ xác nhận đã
+              hoàn thành. Điểm số, đáp án và chi tiết lỗi sai sẽ được gửi trực tiếp về cho giáo viên
+              (Admin).
+            </div>
+          )}
+
           <div className="mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 text-xs text-slate-700 sm:grid-cols-3">
             <div>
               <strong className="block text-slate-900">Phần I ({mcqQuestions.length} câu)</strong>
@@ -436,6 +468,75 @@ export function ExamRoom({ exam, scopeSummary }: ExamRoomProps) {
 
   // --- PHASE 3: SUBMITTED RESULTS ---
   if (phase === 'submitted' && result) {
+    if (result.assignmentBlindMode || !result.grade) {
+      return (
+        <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+          <div className="rounded-2xl border border-emerald-200 bg-white p-6 text-center shadow-sm sm:p-10">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+              <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
+            </div>
+            <h1 className="mt-4 text-2xl font-bold text-slate-900">
+              Bạn đã hoàn thành bài làm!
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Bài làm của bạn đã được ghi nhận. Đáp án, lời giải và thống kê lỗi sai chi tiết đã
+              được gửi trực tiếp về cho giáo viên (Admin).
+            </p>
+
+            <div className="mt-6 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-left text-sm sm:grid-cols-2">
+              <div>
+                <span className="text-xs text-slate-500">Học sinh</span>
+                <div className="font-semibold text-slate-900">{result.studentName}</div>
+              </div>
+              <div>
+                <span className="text-xs text-slate-500">Lớp</span>
+                <div className="font-semibold text-slate-900">{result.studentClass}</div>
+              </div>
+              <div className="sm:col-span-2">
+                <span className="text-xs text-slate-500">Bài giao</span>
+                <div className="font-semibold text-slate-900">
+                  {result.examTitle ?? exam.title}
+                </div>
+              </div>
+              <div>
+                <span className="text-xs text-slate-500">Thời gian làm bài</span>
+                <div className="font-mono font-semibold text-slate-900">
+                  {formatTimer(result.elapsedSeconds)}
+                </div>
+              </div>
+              <div>
+                <span className="text-xs text-slate-500">Tổng số câu</span>
+                <div className="font-mono font-semibold text-slate-900">
+                  {result.totalQuestions ?? exam.questions.length} câu
+                </div>
+              </div>
+            </div>
+
+            {result.savedToDatabase ? (
+              <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-2.5 text-xs text-emerald-800">
+                Bài làm và phân tích lỗi sai chi tiết đã gửi về Admin thành công (Mã nộp:{' '}
+                <strong className="font-mono">{result.submissionId}</strong>).
+              </p>
+            ) : (
+              <p className="mt-4 rounded-xl bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+                Lưu ý: Hệ thống máy chủ chưa cấu hình Firebase Admin SDK nên chưa thể lưu bài nộp về
+                Admin.
+              </p>
+            )}
+
+            <div className="mt-6 flex justify-center">
+              <Link
+                href="/"
+                className="inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+              >
+                Về trang chủ
+              </Link>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     const resultMap = new Map(result.grade.results.map((r) => [r.questionId, r]));
     return (
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
@@ -465,7 +566,10 @@ export function ExamRoom({ exam, scopeSummary }: ExamRoomProps) {
               </div>
               <div className="mt-1 font-mono text-4xl font-bold text-blue-700">
                 {result.grade.score.toFixed(2)}
-                <span className="text-lg font-medium text-blue-500"> / 10</span>
+                <span className="text-lg font-medium text-blue-500">
+                  {' '}
+                  / {result.grade.maxScore.toFixed(result.grade.maxScore % 1 === 0 ? 0 : 2)}
+                </span>
               </div>
             </div>
           </div>
@@ -498,13 +602,15 @@ export function ExamRoom({ exam, scopeSummary }: ExamRoomProps) {
           </div>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href={`/in/de-thi/${exam.id}?mode=solution`}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-            >
-              <Printer className="h-4 w-4" aria-hidden="true" />
-              <span>In / Tải PDF Đề &amp; Lời giải</span>
-            </Link>
+            {!assignmentCode && showSolutionsAfterSubmit && (
+              <Link
+                href={`/in/de-thi/${exam.id}?mode=solution`}
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              >
+                <Printer className="h-4 w-4" aria-hidden="true" />
+                <span>In / Tải PDF Đề &amp; Lời giải</span>
+              </Link>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -529,10 +635,16 @@ export function ExamRoom({ exam, scopeSummary }: ExamRoomProps) {
         </div>
 
         {/* Detailed Question-by-Question Review */}
-        <div className="mt-8 space-y-5">
-          <h2 className="text-xl font-bold text-slate-900">
-            Đáp án &amp; Giải thích chi tiết từng câu
-          </h2>
+        {result.grade.solutionsHidden ? (
+          <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+            <strong>Lưu ý:</strong> Giáo viên đang tạm ẩn đáp án và lời giải chi tiết cho bài giao
+            này. Kết quả điểm của bạn đã được ghi nhận trên hệ thống.
+          </div>
+        ) : (
+          <div className="mt-8 space-y-5">
+            <h2 className="text-xl font-bold text-slate-900">
+              Đáp án &amp; Giải thích chi tiết từng câu
+            </h2>
 
           {exam.questions.map((q, index) => {
             const gr = resultMap.get(q.id);
@@ -671,7 +783,8 @@ export function ExamRoom({ exam, scopeSummary }: ExamRoomProps) {
               </article>
             );
           })}
-        </div>
+          </div>
+        )}
       </div>
     );
   }
