@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import { ALL_EXAMS, getExamById, getQuestionById } from '@/data/exams';
+import { ALL_POOL_ITEMS, getExamById, getQuestionById } from '@/data/exams';
+import { pickDiverseQuestions } from '@/data/exams/skeleton';
 import { CHAPTERS } from '@/lib/curriculum';
 import type { AssignmentRecord, Exam, Question, QuestionType } from '@/types/exam';
 
@@ -26,14 +27,12 @@ export function getChapterQuestionCounts(): Record<string, ChapterPoolCount> {
   for (const ch of CHAPTERS) {
     counts[ch.id] = { mcq: 0, tf: 0, short: 0, total: 0 };
   }
-  for (const exam of ALL_EXAMS) {
-    for (const q of exam.questions) {
-      if (!counts[q.chapterId]) {
-        counts[q.chapterId] = { mcq: 0, tf: 0, short: 0, total: 0 };
-      }
-      counts[q.chapterId][q.type] += 1;
-      counts[q.chapterId].total += 1;
+  for (const { question: q } of ALL_POOL_ITEMS) {
+    if (!counts[q.chapterId]) {
+      counts[q.chapterId] = { mcq: 0, tf: 0, short: 0, total: 0 };
     }
+    counts[q.chapterId][q.type] += 1;
+    counts[q.chapterId].total += 1;
   }
   return counts;
 }
@@ -62,11 +61,9 @@ export function pickQuestionsForChapters(params: {
     short: [],
   };
 
-  for (const exam of ALL_EXAMS) {
-    for (const q of exam.questions) {
-      if (chapterSet.has(q.chapterId)) {
-        byType[q.type].push(q);
-      }
+  for (const { question: q } of ALL_POOL_ITEMS) {
+    if (chapterSet.has(q.chapterId)) {
+      byType[q.type].push(q);
     }
   }
 
@@ -89,9 +86,9 @@ export function pickQuestionsForChapters(params: {
     };
   }
 
-  const pickedMcq = shuffleCrypto(byType.mcq).slice(0, params.mcqCount);
-  const pickedTf = shuffleCrypto(byType.tf).slice(0, params.tfCount);
-  const pickedShort = shuffleCrypto(byType.short).slice(0, params.shortCount);
+  const pickedMcq = pickDiverseQuestions(byType.mcq, params.mcqCount, shuffleCrypto);
+  const pickedTf = pickDiverseQuestions(byType.tf, params.tfCount, shuffleCrypto);
+  const pickedShort = pickDiverseQuestions(byType.short, params.shortCount, shuffleCrypto);
 
   return {
     questionIds: [...pickedMcq, ...pickedTf, ...pickedShort].map((q) => q.id),

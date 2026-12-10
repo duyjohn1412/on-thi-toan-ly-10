@@ -1,6 +1,7 @@
 import katex from 'katex';
-import { ALL_EXAMS } from '../src/data/exams';
+import { ALL_EXAMS, ALL_POOL_ITEMS } from '../src/data/exams';
 import { fmtDot, fmtNum } from '../src/data/exams/helpers';
+import { getQuestionSkeleton } from '../src/data/exams/skeleton';
 import { CATEGORY_META } from '../src/lib/curriculum';
 import { gradeExamSubmission, stripExamSecrets } from '../src/lib/grading';
 import type {
@@ -329,9 +330,128 @@ function main() {
     }
   }
 
+  // Also validate EVERY extra/unused pool question in ALL_POOL_ITEMS
+  for (const { exam: repExam, question: q } of ALL_POOL_ITEMS) {
+    if (seenQuestionIds.has(q.id)) continue;
+    totalQuestions += 1;
+    seenQuestionIds.add(q.id);
+    const meta = CATEGORY_META[repExam.category];
+    if (!meta.allowedChapterIds.includes(q.chapterId)) {
+      errors.push(`${repExam.category}/${q.id}: Forbidden chapterId "${q.chapterId}"`);
+    }
+    if (q.diagram) validateDiagramSpec(`${repExam.category}/${q.id}.diagram`, q.diagram, errors);
+    if (q.solutionDiagram) {
+      validateDiagramSpec(`${repExam.category}/${q.id}.solutionDiagram`, q.solutionDiagram, errors);
+    }
+    if (q.explanation.trim().length < 45) {
+      errors.push(`${repExam.category}/${q.id}: Explanation too brief (${q.explanation.trim().length} chars)`);
+    }
+    const allTexts = collectQuestionText(q);
+    allTexts.forEach((txt, tidx) => {
+      if (/\bNaN\b|\bInfinity\b|\bundefined\b/.test(txt)) {
+        errors.push(`${repExam.category}/${q.id}: Invalid literal in text`);
+      }
+      validateKatexInText(`${repExam.category}/${q.id}[${tidx}]`, txt, errors);
+    });
+    const joinedLower = allTexts.join(' ').toLowerCase();
+    for (const kw of FORBIDDEN_KEYWORDS[repExam.category]) {
+      const regex = new RegExp(
+        `(^|[^\\p{L}])${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`,
+        'iu'
+      );
+      if (regex.test(joinedLower)) {
+        errors.push(`${repExam.category}/${q.id}: Found forbidden keyword "${kw}"`);
+      }
+    }
+    if (q.type === 'mcq') {
+      const vals = [q.options.A, q.options.B, q.options.C, q.options.D];
+      if (new Set(vals).size !== 4) {
+        errors.push(`${repExam.category}/${q.id}: Duplicate MCQ options found`);
+      }
+    } else if (q.type === 'short') {
+      if (!Number.isFinite(q.correctValue) || q.acceptedAnswers.length === 0) {
+        errors.push(`${repExam.category}/${q.id}: Invalid short answer value`);
+      } else {
+        const vDot = fmtDot(q.correctValue, 2);
+        const vCom = fmtNum(q.correctValue, 2);
+        const vBrace = vCom.replace(',', '{,}');
+        const vInt = String(Math.round(q.correctValue));
+        const vDot1 = fmtDot(q.correctValue, 1);
+        const vCom1 = fmtNum(q.correctValue, 1).replace(',', '{,}');
+        const expOk =
+          q.explanation.includes(vDot) ||
+          q.explanation.includes(vCom) ||
+          q.explanation.includes(vBrace) ||
+          q.explanation.includes(vDot1) ||
+          q.explanation.includes(vCom1) ||
+          (Math.abs(q.correctValue - Math.round(q.correctValue)) < 1e-6 &&
+            q.explanation.includes(vInt));
+        if (!expOk) {
+          errors.push(
+            `${repExam.category}/${q.id}: Short answer (${q.correctValue}) not reflected in explanation`
+          );
+        }
+      }
+    }
+  }
+
   for (const [cat, count] of Object.entries(categoryCounts)) {
     if (count < 30) {
       errors.push(`Category ${cat} has only ${count} exams (minimum 30 required).`);
+    }
+  }
+
+  // Cross-exam & intra-exam template diversity gates
+  console.log('=== DIVERSITY AUDIT ===');
+  for (const cat of ['toan-gk1', 'toan-ck1', 'ly-gk1', 'ly-ck1'] as const) {
+    const catExams = ALL_EXAMS.filter((e) => e.category === cat);
+    const catSkeletons = new Set<string>();
+    let adjOverlapSum = 0;
+    let maxAdjOverlap = 0;
+    let minDiagramsPerExam = Infinity;
+
+    for (let i = 0; i < catExams.length; i += 1) {
+      const ex = catExams[i];
+      const examSkeletons = new Set<string>();
+      let diagCnt = 0;
+      for (const q of ex.questions) {
+        const sk = getQuestionSkeleton(q.prompt);
+        catSkeletons.add(sk);
+        if (examSkeletons.has(sk)) {
+          errors.push(`${ex.id}/${q.id}: Duplicate template skeleton inside same exam`);
+        }
+        examSkeletons.add(sk);
+        if (q.diagram || q.solutionDiagram) diagCnt += 1;
+      }
+      if (diagCnt < minDiagramsPerExam) minDiagramsPerExam = diagCnt;
+      if (diagCnt < 2) {
+        errors.push(`${ex.id}: Only ${diagCnt} diagrams (minimum 2 required per exam)`);
+      }
+
+      if (i > 0) {
+        const prevSkeletons = new Set(catExams[i - 1].questions.map((q) => getQuestionSkeleton(q.prompt)));
+        let ov = 0;
+        for (const q of ex.questions) {
+          if (prevSkeletons.has(getQuestionSkeleton(q.prompt))) ov += 1;
+        }
+        adjOverlapSum += ov;
+        if (ov > maxAdjOverlap) maxAdjOverlap = ov;
+      }
+    }
+
+    const avgAdjOverlap = adjOverlapSum / Math.max(catExams.length - 1, 1);
+    const maxAllowed = cat.startsWith('toan') ? 3 : 4;
+    const avgAllowed = cat.startsWith('toan') ? 1.5 : 2.0;
+
+    console.log(
+      ` - ${cat}: uniqueTemplates=${catSkeletons.size}, avgAdjOverlap=${avgAdjOverlap.toFixed(2)}, maxAdjOverlap=${maxAdjOverlap}, minDiagramsPerExam=${minDiagramsPerExam}`
+    );
+
+    if (maxAdjOverlap > maxAllowed) {
+      errors.push(`${cat}: maxAdjOverlap=${maxAdjOverlap} exceeds limit ${maxAllowed}`);
+    }
+    if (avgAdjOverlap > avgAllowed) {
+      errors.push(`${cat}: avgAdjOverlap=${avgAdjOverlap.toFixed(2)} exceeds limit ${avgAllowed}`);
     }
   }
 
