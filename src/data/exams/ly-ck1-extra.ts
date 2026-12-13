@@ -2,11 +2,11 @@ import type { Exam, Question } from '@/types/exam';
 import { fmtNum, makeMcq, makeShort, makeTf, uniqueWrongs } from './helpers';
 
 const EXTRA_TITLES = [
-  'Đề thi Cuối HK1 Vật lí 10 — Đề số 11 (THPT Dĩ An – Bình Dương)',
-  'Đề thi Cuối HK1 Vật lí 10 — Đề số 12 (THPT Hùng Vương – Quảng Nam)',
-  'Đề thi Cuối HK1 Vật lí 10 — Đề số 13 (THPT Hướng Hóa – Quảng Trị)',
-  'Đề thi Cuối HK1 Vật lí 10 — Đề số 14 (THPT Lý Tự Trọng – Đà Nẵng)',
-  'Đề thi Cuối HK1 Vật lí 10 — Đề số 15 (Ôn tập Chương I–III Form 2025 – Google Drive)',
+  'Đề tự luyện Cuối HK1 Vật lí 10 — Đề số 11 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Vật lí 10 — Đề số 12 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Vật lí 10 — Đề số 13 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Vật lí 10 — Đề số 14 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Vật lí 10 — Đề số 15 (Tổng hợp Chương I–III KNTT)',
 ];
 
 const CH3_NEW_THEORY = [
@@ -588,7 +588,7 @@ export const LY_CK1_EXTRA_EXAMS: Exam[] = Array.from({ length: 5 }, (_, idx) => 
     category: 'ly-ck1',
     durationMinutes: 45,
     chapters: ['ly-c1', 'ly-c2', 'ly-c3'],
-    sourceNote: 'Tham khảo đề thi Cuối HK1 Vật lí 10 trên VietJack, ThuVienHocLieu & Google Drive Form 2025, chuẩn KNTT Ch.I–III.',
+    sourceNote: 'Bộ đề tự luyện biên soạn chuẩn cấu trúc 2025 (SGK Kết nối tri thức Vật lí 10, Ch.I–III).',
     questions,
   };
 });

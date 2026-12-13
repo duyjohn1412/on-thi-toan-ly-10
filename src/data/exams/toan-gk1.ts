@@ -2,16 +2,16 @@ import type { Exam, Question } from '@/types/exam';
 import { fmtNum, makeMcq, makeShort, makeTf, shuffleWithSeed } from './helpers';
 
 const EXAM_TITLES = [
-  'Đề thi Giữa HK1 Toán 10 — Đề số 01 (THPT Chu Văn An)',
-  'Đề thi Giữa HK1 Toán 10 — Đề số 02 (THPT Yên Hòa)',
-  'Đề thi Giữa HK1 Toán 10 — Đề số 03 (THPT Việt Đức)',
-  'Đề thi Giữa HK1 Toán 10 — Đề số 04 (THPT Nguyễn Thị Minh Khai)',
-  'Đề thi Giữa HK1 Toán 10 — Đề số 05 (THPT Lê Quý Đôn)',
-  'Đề thi Giữa HK1 Toán 10 — Đề số 06 (THPT Trần Phú)',
-  'Đề thi Giữa HK1 Toán 10 — Đề số 07 (THPT Phan Đình Phùng)',
-  'Đề thi Giữa HK1 Toán 10 — Đề số 08 (THPT Nguyễn Huệ)',
-  'Đề thi Giữa HK1 Toán 10 — Đề số 09 (THPT Gia Định)',
-  'Đề thi Giữa HK1 Toán 10 — Đề số 10 (Tổng hợp chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Toán 10 — Đề số 01 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Toán 10 — Đề số 02 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Toán 10 — Đề số 03 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Toán 10 — Đề số 04 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Toán 10 — Đề số 05 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Toán 10 — Đề số 06 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Toán 10 — Đề số 07 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Toán 10 — Đề số 08 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Toán 10 — Đề số 09 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Toán 10 — Đề số 10 (Tổng hợp chuẩn cấu trúc 2025)',
 ];
 
 // 10 distinct quantifier negation / proposition prompts (Ch. I)
@@ -786,7 +786,7 @@ export const TOAN_GK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
     category: 'toan-gk1',
     durationMinutes: 90,
     chapters: ['toan-c1', 'toan-c2', 'toan-c3'],
-    sourceNote: 'Biên soạn chuẩn cấu trúc GDPT 2018 (ToanMath & SGK Kết nối tri thức Tập 1, Ch.I–III).',
+    sourceNote: 'Bộ đề tự luyện biên soạn chuẩn cấu trúc 2025 (SGK Kết nối tri thức Toán 10 Tập 1, Ch.I–III).',
     questions,
   };
 });

@@ -2,11 +2,11 @@ import type { Exam, Question } from '@/types/exam';
 import { fmtNum, makeMcq, makeShort, makeTf, uniqueWrongs } from './helpers';
 
 const EXTRA_TITLES = [
-  'Đề thi Giữa HK1 Vật lí 10 — Đề số 11 (THPT Gia Bình số 1 – Bắc Ninh)',
-  'Đề thi Giữa HK1 Vật lí 10 — Đề số 12 (THPT số 1 Lê Hồng Phong – Đắk Lắk)',
-  'Đề thi Giữa HK1 Vật lí 10 — Đề số 13 (THPT Nguyễn Trãi – Đà Nẵng)',
-  'Đề thi Giữa HK1 Vật lí 10 — Đề số 14 (THPT Edison – Thái Nguyên)',
-  'Đề thi Giữa HK1 Vật lí 10 — Đề số 15 (Ôn tập Chương I–II Form 2025 – Google Drive)',
+  'Đề tự luyện Giữa HK1 Vật lí 10 — Đề số 11 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Vật lí 10 — Đề số 12 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Vật lí 10 — Đề số 13 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Vật lí 10 — Đề số 14 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Vật lí 10 — Đề số 15 (Tổng hợp Chương I–II KNTT)',
 ];
 
 const CH1_NEW_THEORY = [
@@ -643,7 +643,7 @@ export const LY_GK1_EXTRA_EXAMS: Exam[] = Array.from({ length: 5 }, (_, idx) => 
     category: 'ly-gk1',
     durationMinutes: 45,
     chapters: ['ly-c1', 'ly-c2'],
-    sourceNote: 'Tham khảo đề kiểm tra Giữa HK1 Vật lí 10 trên VietJack & Google Drive Form 2025, chuẩn KNTT Ch.I–II.',
+    sourceNote: 'Bộ đề tự luyện biên soạn chuẩn cấu trúc 2025 (SGK Kết nối tri thức Vật lí 10, Ch.I–II).',
     questions,
   };
 });

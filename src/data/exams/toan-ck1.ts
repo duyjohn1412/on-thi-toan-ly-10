@@ -2,16 +2,16 @@ import type { Exam, Question } from '@/types/exam';
 import { fmtNum, makeMcq, makeShort, makeTf, shuffleWithSeed, uniqueWrongs } from './helpers';
 
 const EXAM_TITLES = [
-  'Đề thi Cuối HK1 Toán 10 — Đề số 01 (Sở GD&ĐT Hà Nội)',
-  'Đề thi Cuối HK1 Toán 10 — Đề số 02 (Sở GD&ĐT TP.HCM)',
-  'Đề thi Cuối HK1 Toán 10 — Đề số 03 (THPT Chuyên KHTN)',
-  'Đề thi Cuối HK1 Toán 10 — Đề số 04 (THPT Kim Liên)',
-  'Đề thi Cuối HK1 Toán 10 — Đề số 05 (THPT Nguyễn Thượng Hiền)',
-  'Đề thi Cuối HK1 Toán 10 — Đề số 06 (THPT Cầu Giấy)',
-  'Đề thi Cuối HK1 Toán 10 — Đề số 07 (THPT Bùi Thị Xuân)',
-  'Đề thi Cuối HK1 Toán 10 — Đề số 08 (THPT Phan Châu Trinh)',
-  'Đề thi Cuối HK1 Toán 10 — Đề số 09 (THPT Thái Phiên)',
-  'Đề thi Cuối HK1 Toán 10 — Đề số 10 (Tổng hợp chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Toán 10 — Đề số 01 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Toán 10 — Đề số 02 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Toán 10 — Đề số 03 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Toán 10 — Đề số 04 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Toán 10 — Đề số 05 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Toán 10 — Đề số 06 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Toán 10 — Đề số 07 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Toán 10 — Đề số 08 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Toán 10 — Đề số 09 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Toán 10 — Đề số 10 (Tổng hợp chuẩn cấu trúc 2025)',
 ];
 
 const VEC_THEORY_BANK = [
@@ -642,7 +642,7 @@ export const TOAN_CK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
     category: 'toan-ck1',
     durationMinutes: 90,
     chapters: ['toan-c1', 'toan-c2', 'toan-c3', 'toan-c4', 'toan-c5'],
-    sourceNote: 'Biên soạn chuẩn cấu trúc GDPT 2018 (ToanMath & SGK Kết nối tri thức Tập 1, Ch.I–V).',
+    sourceNote: 'Bộ đề tự luyện biên soạn chuẩn cấu trúc 2025 (SGK Kết nối tri thức Toán 10 Tập 1, Ch.I–V).',
     questions,
   };
 });

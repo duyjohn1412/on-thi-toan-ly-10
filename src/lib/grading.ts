@@ -107,6 +107,8 @@ export function stripExamSecrets(exam: Exam): PublicExam {
     durationMinutes: exam.durationMinutes,
     chapters: exam.chapters,
     sourceNote: exam.sourceNote,
+    ...(exam.origin ? { origin: exam.origin } : {}),
+    ...(exam.sourceUrl ? { sourceUrl: exam.sourceUrl } : {}),
     questions: exam.questions.map(stripQuestionSecret),
   };
 }

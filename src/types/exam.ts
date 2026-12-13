@@ -1,6 +1,7 @@
 export type Subject = 'toan' | 'vat-li';
 export type Term = 'gk1' | 'ck1';
 export type CategoryId = 'toan-gk1' | 'toan-ck1' | 'ly-gk1' | 'ly-ck1';
+export type ExamOrigin = 'school' | 'practice';
 export type QuestionType = 'mcq' | 'tf' | 'short';
 export type Difficulty = 'nhan-biet' | 'thong-hieu' | 'van-dung' | 'van-dung-cao';
 export type OptionKey = 'A' | 'B' | 'C' | 'D';
@@ -232,6 +233,8 @@ export interface Exam {
   durationMinutes: number;
   chapters: string[];
   sourceNote: string;
+  origin?: ExamOrigin;
+  sourceUrl?: string;
   questions: Question[];
 }
 
@@ -245,6 +248,8 @@ export interface PublicExam {
   durationMinutes: number;
   chapters: string[];
   sourceNote: string;
+  origin?: ExamOrigin;
+  sourceUrl?: string;
   questions: PublicQuestion[];
 }
 
@@ -258,6 +263,8 @@ export interface ExamSummary {
   durationMinutes: number;
   chapters: string[];
   sourceNote: string;
+  origin?: ExamOrigin;
+  sourceUrl?: string;
   questionCounts: {
     mcq: number;
     tf: number;

@@ -326,9 +326,20 @@ export function ExamRoom({
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="rounded-lg bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-blue-200">
-              {exam.code}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-lg bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-blue-200">
+                {exam.code}
+              </span>
+              <span
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                  exam.origin === 'school'
+                    ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                    : 'bg-slate-100 text-slate-700 ring-1 ring-slate-200'
+                }`}
+              >
+                {exam.origin === 'school' ? 'Đề gốc từ nguồn' : 'Đề tự luyện'}
+              </span>
+            </div>
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700">
               <Clock className="h-4 w-4 text-blue-600" aria-hidden="true" />
               Thời gian làm bài: {exam.durationMinutes} phút
@@ -337,6 +348,22 @@ export function ExamRoom({
 
           <h1 className="mt-4 text-2xl font-bold text-slate-900">{exam.title}</h1>
           <p className="mt-2 text-sm text-slate-600">{scopeSummary}</p>
+          <p className="mt-1.5 text-xs text-slate-500">
+            {exam.sourceNote}
+            {exam.sourceUrl && (
+              <>
+                {' '}
+                <a
+                  href={exam.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-emerald-700 underline hover:text-emerald-900"
+                >
+                  Xem đề gốc ↗
+                </a>
+              </>
+            )}
+          </p>
 
           {instructions && (
             <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3 text-sm text-blue-950">

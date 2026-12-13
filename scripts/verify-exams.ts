@@ -190,6 +190,12 @@ function main() {
     seenExamIds.add(exam.id);
     categoryCounts[exam.category] += 1;
 
+    if (exam.origin !== 'school' && /THPT|Sở GD/i.test(exam.title)) {
+      errors.push(
+        `${exam.id}: Practice exam title must not contain fake school/department names: "${exam.title}"`
+      );
+    }
+
     const meta = CATEGORY_META[exam.category];
     const mcq = exam.questions.filter((q) => q.type === 'mcq');
     const tf = exam.questions.filter((q) => q.type === 'tf');
@@ -315,7 +321,11 @@ function main() {
       errors.push(`${exam.id}: Empty submission scored ${emptyGrade.score} instead of 0`);
     }
 
-    const strippedJson = JSON.stringify(stripExamSecrets(exam));
+    const stripped = stripExamSecrets(exam);
+    if (stripped.origin !== exam.origin) {
+      errors.push(`${exam.id}: stripExamSecrets did not preserve origin`);
+    }
+    const strippedJson = JSON.stringify(stripped);
     for (const secretKey of [
       '"correctOption"',
       '"isTrue"',

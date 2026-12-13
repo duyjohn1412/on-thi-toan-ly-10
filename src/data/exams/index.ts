@@ -131,9 +131,11 @@ export function getExamSummaries(): ExamSummary[] {
       subject: exam.subject,
       term: exam.term,
       category: exam.category,
+      origin: exam.origin ?? 'practice',
       durationMinutes: exam.durationMinutes,
       chapters: exam.chapters,
       sourceNote: exam.sourceNote,
+      ...(exam.sourceUrl ? { sourceUrl: exam.sourceUrl } : {}),
       questionCounts: {
         mcq,
         tf,

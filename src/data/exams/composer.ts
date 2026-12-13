@@ -403,6 +403,7 @@ export function composeDiverseCategoryExams(params: {
 
   const exams: Exam[] = baseExams.map((base, examIdx) => ({
     ...base,
+    origin: 'practice' as const,
     questions: [
       ...orderByTier(composedSections[examIdx].mcq, examIdx, 12),
       ...orderByTier(composedSections[examIdx].tf, examIdx, 4),

@@ -2,11 +2,11 @@ import type { Exam, Question } from '@/types/exam';
 import { fmtNum, makeMcq, makeShort, makeTf, uniqueWrongs } from './helpers';
 
 const EXTRA_TITLES = [
-  'Đề thi Giữa HK1 Toán 10 — Đề số 11 (THPT Ngô Quyền – TP.HCM)',
-  'Đề thi Giữa HK1 Toán 10 — Đề số 12 (THPT Ngô Gia Tự – Đắk Lắk)',
-  'Đề thi Giữa HK1 Toán 10 — Đề số 13 (THPT Hoàng Diệu – Đồng Nai)',
-  'Đề thi Giữa HK1 Toán 10 — Đề số 14 (THPT Gia Bình 1 – Bắc Ninh)',
-  'Đề thi Giữa HK1 Toán 10 — Đề số 15 (THPT Trần Quốc Tuấn – Gia Lai)',
+  'Đề tự luyện Giữa HK1 Toán 10 — Đề số 11 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Toán 10 — Đề số 12 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Toán 10 — Đề số 13 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Toán 10 — Đề số 14 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Toán 10 — Đề số 15 (Chuẩn cấu trúc 2025)',
 ];
 
 const SET_CONTAINMENT_BANK = [
@@ -551,7 +551,7 @@ export const TOAN_GK1_EXTRA_EXAMS: Exam[] = Array.from({ length: 5 }, (_, idx) =
     category: 'toan-gk1',
     durationMinutes: 90,
     chapters: ['toan-c1', 'toan-c2', 'toan-c3'],
-    sourceNote: 'Tham khảo đề kiểm tra Giữa HK1 các trường THPT trên ToanMath (2026–2027), chuẩn KNTT Ch.I–III.',
+    sourceNote: 'Bộ đề tự luyện biên soạn chuẩn cấu trúc 2025 (SGK Kết nối tri thức Toán 10 Tập 1, Ch.I–III).',
     questions,
   };
 });

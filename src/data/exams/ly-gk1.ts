@@ -2,16 +2,16 @@ import type { Exam, Question } from '@/types/exam';
 import { fmtNum, makeMcq, makeShort, makeTf, shuffleWithSeed, uniqueWrongs } from './helpers';
 
 const EXAM_TITLES = [
-  'Đề thi Giữa HK1 Vật lí 10 — Đề số 01 (THPT Chu Văn An)',
-  'Đề thi Giữa HK1 Vật lí 10 — Đề số 02 (THPT Amsterdam)',
-  'Đề thi Giữa HK1 Vật lí 10 — Đề số 03 (THPT Lê Hồng Phong)',
-  'Đề thi Giữa HK1 Vật lí 10 — Đề số 04 (THPT Nguyễn Huệ)',
-  'Đề thi Giữa HK1 Vật lí 10 — Đề số 05 (THPT Trưng Vương)',
-  'Đề thi Giữa HK1 Vật lí 10 — Đề số 06 (THPT Nhân Chính)',
-  'Đề thi Giữa HK1 Vật lí 10 — Đề số 07 (THPT Quang Trung)',
-  'Đề thi Giữa HK1 Vật lí 10 — Đề số 08 (THPT Trần Hưng Đạo)',
-  'Đề thi Giữa HK1 Vật lí 10 — Đề số 09 (THPT Gia Định)',
-  'Đề thi Giữa HK1 Vật lí 10 — Đề số 10 (Tổng hợp chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Vật lí 10 — Đề số 01 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Vật lí 10 — Đề số 02 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Vật lí 10 — Đề số 03 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Vật lí 10 — Đề số 04 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Vật lí 10 — Đề số 05 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Vật lí 10 — Đề số 06 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Vật lí 10 — Đề số 07 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Vật lí 10 — Đề số 08 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Vật lí 10 — Đề số 09 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Giữa HK1 Vật lí 10 — Đề số 10 (Tổng hợp chuẩn cấu trúc 2025)',
 ];
 
 const CH1_THEORY = [
@@ -850,7 +850,7 @@ export const LY_GK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
     category: 'ly-gk1',
     durationMinutes: 45,
     chapters: ['ly-c1', 'ly-c2'],
-    sourceNote: 'Biên soạn chuẩn cấu trúc GDPT 2018 (ThuVienHocLieu, VietJack & SGK KNTT Vật lí 10, Ch.I–II).',
+    sourceNote: 'Bộ đề tự luyện biên soạn chuẩn cấu trúc 2025 (SGK Kết nối tri thức Vật lí 10, Ch.I–II).',
     questions,
   };
 });

@@ -2,11 +2,11 @@ import type { Exam, Question } from '@/types/exam';
 import { fmtNum, makeMcq, makeShort, makeTf, uniqueWrongs } from './helpers';
 
 const EXTRA_TITLES = [
-  'Đề thi Cuối HK1 Toán 10 — Đề số 11 (THPT Thủ Đức – TP.HCM)',
-  'Đề thi Cuối HK1 Toán 10 — Đề số 12 (THPT Phú Lộc – Huế)',
-  'Đề thi Cuối HK1 Toán 10 — Đề số 13 (THPT Nguyễn Trãi – Đà Nẵng)',
-  'Đề thi Cuối HK1 Toán 10 — Đề số 14 (THPT Trần Cao Vân – Khánh Hòa)',
-  'Đề thi Cuối HK1 Toán 10 — Đề số 15 (THPT Kiến An – Hải Phòng)',
+  'Đề tự luyện Cuối HK1 Toán 10 — Đề số 11 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Toán 10 — Đề số 12 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Toán 10 — Đề số 13 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Toán 10 — Đề số 14 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Toán 10 — Đề số 15 (Chuẩn cấu trúc 2025)',
 ];
 
 export const TOAN_CK1_EXTRA_EXAMS: Exam[] = Array.from({ length: 5 }, (_, idx) => {
@@ -451,7 +451,7 @@ export const TOAN_CK1_EXTRA_EXAMS: Exam[] = Array.from({ length: 5 }, (_, idx) =
     category: 'toan-ck1',
     durationMinutes: 90,
     chapters: ['toan-c1', 'toan-c2', 'toan-c3', 'toan-c4', 'toan-c5'],
-    sourceNote: 'Tham khảo đề thi Cuối HK1 các trường THPT trên ToanMath (2025–2027), chuẩn KNTT Tập 1 Ch.I–V.',
+    sourceNote: 'Bộ đề tự luyện biên soạn chuẩn cấu trúc 2025 (SGK Kết nối tri thức Toán 10 Tập 1, Ch.I–V).',
     questions,
   };
 });

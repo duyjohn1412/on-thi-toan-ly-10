@@ -2,16 +2,16 @@ import type { Exam, Question } from '@/types/exam';
 import { fmtNum, makeMcq, makeShort, makeTf, shuffleWithSeed, uniqueWrongs } from './helpers';
 
 const EXAM_TITLES = [
-  'Đề thi Cuối HK1 Vật lí 10 — Đề số 01 (Sở GD&ĐT Hà Nội)',
-  'Đề thi Cuối HK1 Vật lí 10 — Đề số 02 (Sở GD&ĐT TP.HCM)',
-  'Đề thi Cuối HK1 Vật lí 10 — Đề số 03 (THPT Kim Liên)',
-  'Đề thi Cuối HK1 Vật lí 10 — Đề số 04 (THPT Yên Hòa)',
-  'Đề thi Cuối HK1 Vật lí 10 — Đề số 05 (THPT Nguyễn Thị Minh Khai)',
-  'Đề thi Cuối HK1 Vật lí 10 — Đề số 06 (THPT Gia Định)',
-  'Đề thi Cuối HK1 Vật lí 10 — Đề số 07 (THPT Lê Quý Đôn)',
-  'Đề thi Cuối HK1 Vật lí 10 — Đề số 08 (THPT Trần Phú)',
-  'Đề thi Cuối HK1 Vật lí 10 — Đề số 09 (THPT Phan Đình Phùng)',
-  'Đề thi Cuối HK1 Vật lí 10 — Đề số 10 (Tổng hợp chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Vật lí 10 — Đề số 01 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Vật lí 10 — Đề số 02 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Vật lí 10 — Đề số 03 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Vật lí 10 — Đề số 04 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Vật lí 10 — Đề số 05 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Vật lí 10 — Đề số 06 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Vật lí 10 — Đề số 07 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Vật lí 10 — Đề số 08 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Vật lí 10 — Đề số 09 (Chuẩn cấu trúc 2025)',
+  'Đề tự luyện Cuối HK1 Vật lí 10 — Đề số 10 (Tổng hợp chuẩn cấu trúc 2025)',
 ];
 
 const CH3_THEORY_BANK = [
@@ -743,7 +743,7 @@ export const LY_CK1_EXAMS: Exam[] = Array.from({ length: 10 }, (_, idx) => {
     category: 'ly-ck1',
     durationMinutes: 45,
     chapters: ['ly-c1', 'ly-c2', 'ly-c3'],
-    sourceNote: 'Biên soạn chuẩn cấu trúc GDPT 2018 (ThuVienHocLieu, VietJack & SGK KNTT Vật lí 10, Ch.I–III).',
+    sourceNote: 'Bộ đề tự luyện biên soạn chuẩn cấu trúc 2025 (SGK Kết nối tri thức Vật lí 10, Ch.I–III).',
     questions,
   };
 });

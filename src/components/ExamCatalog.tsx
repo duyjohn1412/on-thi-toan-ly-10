@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, FileDown, Play, Search } from 'lucide-react';
+import { Clock, ExternalLink, FileDown, Play, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import type { CategoryId, ExamSummary, Subject, Term } from '@/types/exam';
@@ -106,7 +106,7 @@ export function ExamCatalog({ exams, initialCategory = '' }: ExamCatalogProps) {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Ví dụ: Chu Văn An, Đề số 05..."
+                placeholder="Ví dụ: Đề số 05, TOAN-GK1..."
                 className="min-h-11 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900"
               />
             </div>
@@ -117,6 +117,22 @@ export function ExamCatalog({ exams, initialCategory = '' }: ExamCatalogProps) {
           Đang hiển thị <strong>{filtered.length}</strong> / {exams.length} đề thi chuẩn cấu trúc mới.
         </p>
       </search>
+
+      <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3.5 text-xs leading-relaxed text-emerald-950 sm:flex-row sm:items-center sm:justify-between">
+        <p>
+          <strong>Minh bạch nguồn đề:</strong> 120 đề thi làm trực tuyến dưới đây là{' '}
+          <strong>bộ đề tự luyện biên soạn chuẩn cấu trúc 2025</strong> (SGK Kết nối tri thức) để chấm điểm
+          tự động. Để xem và tải <strong>đề gốc PDF của các trường THPT / Sở GD</strong> từ ToanMath,
+          VietJack và Google Drive, mời bạn mở Kho tài liệu nguồn.
+        </p>
+        <Link
+          href="/tai-lieu"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800"
+        >
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Mở Kho đề gốc</span>
+        </Link>
+      </div>
 
       {/* Exam Grid */}
       {filtered.length === 0 ? (
@@ -134,15 +150,26 @@ export function ExamCatalog({ exams, initialCategory = '' }: ExamCatalogProps) {
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span
-                      className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
-                        isMath
-                          ? 'bg-blue-50 text-blue-700 ring-1 ring-blue-200'
-                          : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200'
-                      }`}
-                    >
-                      {badgeLabel(exam.category)}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
+                          isMath
+                            ? 'bg-blue-50 text-blue-700 ring-1 ring-blue-200'
+                            : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200'
+                        }`}
+                      >
+                        {badgeLabel(exam.category)}
+                      </span>
+                      <span
+                        className={`rounded-md px-2 py-1 text-[11px] font-semibold ${
+                          exam.origin === 'school'
+                            ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                            : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200'
+                        }`}
+                      >
+                        {exam.origin === 'school' ? 'Đề gốc từ nguồn' : 'Đề tự luyện'}
+                      </span>
+                    </div>
                     <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       {exam.durationMinutes} phút
@@ -155,7 +182,22 @@ export function ExamCatalog({ exams, initialCategory = '' }: ExamCatalogProps) {
                     {exam.questionCounts.mcq} TN + {exam.questionCounts.tf} Đ/S +{' '}
                     {exam.questionCounts.short} TLN ({exam.questionCounts.total} câu)
                   </p>
-                  <p className="mt-2 text-xs text-slate-600">{exam.sourceNote}</p>
+                  <p className="mt-2 text-xs text-slate-600">
+                    {exam.sourceNote}
+                    {exam.sourceUrl && (
+                      <>
+                        {' '}
+                        <a
+                          href={exam.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-emerald-700 underline hover:text-emerald-900"
+                        >
+                          Xem nguồn gốc ↗
+                        </a>
+                      </>
+                    )}
+                  </p>
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
