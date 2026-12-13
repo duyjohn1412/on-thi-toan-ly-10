@@ -105,13 +105,61 @@ export function isAssignmentExpired(assignment: Pick<AssignmentRecord, 'expiresA
 export function resolveExamFromAssignment(assignment: AssignmentRecord): Exam | null {
   if (assignment.mode === 'exam' && assignment.examId) {
     const base = getExamById(assignment.examId);
-    if (!base) return null;
-    return {
-      ...base,
-      title: assignment.title || base.title,
-      durationMinutes: assignment.durationMinutes || base.durationMinutes,
-      code: `LINK-${assignment.code}`,
-    };
+    const resolvedFromSnapshot: Question[] = [];
+    for (const qId of assignment.questionIds) {
+      const found = getQuestionById(qId);
+      if (found) {
+        resolvedFromSnapshot.push(found.question);
+      }
+    }
+
+    const useSnapshot =
+      assignment.questionIds.length > 0 &&
+      resolvedFromSnapshot.length === assignment.questionIds.length;
+
+    if (useSnapshot && base) {
+      return {
+        ...base,
+        title: assignment.title || base.title,
+        durationMinutes: assignment.durationMinutes || base.durationMinutes,
+        code: `LINK-${assignment.code}`,
+        questions: resolvedFromSnapshot,
+      };
+    }
+
+    if (base) {
+      return {
+        ...base,
+        title: assignment.title || base.title,
+        durationMinutes: assignment.durationMinutes || base.durationMinutes,
+        code: `LINK-${assignment.code}`,
+      };
+    }
+
+    if (resolvedFromSnapshot.length > 0) {
+      const fallbackCategory =
+        assignment.subject === 'toan'
+          ? assignment.term === 'ck1'
+            ? 'toan-ck1'
+            : 'toan-gk1'
+          : assignment.term === 'ck1'
+            ? 'ly-ck1'
+            : 'ly-gk1';
+      return {
+        id: assignment.examId,
+        code: `LINK-${assignment.code}`,
+        title: assignment.title,
+        subject: assignment.subject,
+        term: assignment.term,
+        category: fallbackCategory,
+        durationMinutes: assignment.durationMinutes,
+        chapters: assignment.chapterIds,
+        sourceNote: `Bài giao theo đề thi (mã ${assignment.code}).`,
+        questions: resolvedFromSnapshot,
+      };
+    }
+
+    return null;
   }
 
   const resolvedQuestions: Question[] = [];

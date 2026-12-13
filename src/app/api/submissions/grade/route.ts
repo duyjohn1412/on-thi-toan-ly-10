@@ -2,7 +2,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getExamById } from '@/data/exams';
+import { getExamById, getQuestionById } from '@/data/exams';
 import {
   isAssignmentExpired,
   resolveExamFromAssignment,
@@ -19,13 +19,42 @@ import {
   sanitizeText,
   verifyFetchMetadata,
 } from '@/lib/security';
-import type { AssignmentRecord, Exam } from '@/types/exam';
+import type { AssignmentRecord, Exam, Question, StudentAnswers } from '@/types/exam';
+
+function countMatchedAnswers(questions: Question[], answers: StudentAnswers): number {
+  const qIds = new Set(questions.map((q) => q.id));
+  const answeredIds = new Set<string>();
+  for (const qId of Object.keys(answers.mcq ?? {})) {
+    if (answers.mcq?.[qId]) answeredIds.add(qId);
+  }
+  for (const qId of Object.keys(answers.tf ?? {})) {
+    const entry = answers.tf?.[qId];
+    if (
+      entry &&
+      (typeof entry.a === 'boolean' ||
+        typeof entry.b === 'boolean' ||
+        typeof entry.c === 'boolean' ||
+        typeof entry.d === 'boolean')
+    ) {
+      answeredIds.add(qId);
+    }
+  }
+  for (const qId of Object.keys(answers.short ?? {})) {
+    if (answers.short?.[qId]?.trim()) answeredIds.add(qId);
+  }
+  let matched = 0;
+  for (const qId of answeredIds) {
+    if (qIds.has(qId)) matched += 1;
+  }
+  return matched;
+}
 
 export const runtime = 'nodejs';
 
 const SubmissionSchema = z.object({
   examId: z.string().min(3).max(64),
   assignmentCode: z.string().min(4).max(32).optional(),
+  questionIds: z.array(z.string().min(1).max(64)).max(100).optional(),
   studentName: z.string().min(1).max(80),
   studentClass: z.string().min(1).max(30),
   studentContact: z.string().max(80).optional().default(''),
@@ -91,6 +120,7 @@ export async function POST(req: NextRequest) {
 
   let exam: Exam | undefined | null = null;
   let assignmentTitle: string | undefined;
+  let fallbackExamQuestions: Question[] | undefined;
 
   if (assignmentCode) {
     if (!isFirebaseAdminConfigured()) {
@@ -145,6 +175,9 @@ export async function POST(req: NextRequest) {
 
     exam = resolveExamFromAssignment(record);
     assignmentTitle = record.title;
+    if (record.mode === 'exam' && record.examId) {
+      fallbackExamQuestions = getExamById(record.examId)?.questions;
+    }
   } else {
     exam = getExamById(examId);
   }
@@ -153,7 +186,42 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Đề thi không tồn tại.' }, { status: 404 });
   }
 
-  const grade = gradeExamSubmission(exam, answers);
+  // Guard against open-tab/mid-deploy question ID mismatch without altering exam length or subject
+  let effectiveExam = exam;
+  let bestMatched = countMatchedAnswers(exam.questions, answers);
+  const candidateLists: Question[][] = [];
+
+  if (parsed.data.questionIds && parsed.data.questionIds.length > 0) {
+    const uniqueSubmittedIds = Array.from(new Set(parsed.data.questionIds));
+    if (uniqueSubmittedIds.length === exam.questions.length) {
+      const resolvedQuestions: Question[] = [];
+      let allValid = true;
+      for (const qId of uniqueSubmittedIds) {
+        const found = getQuestionById(qId);
+        if (!found || found.exam.subject !== exam.subject) {
+          allValid = false;
+          break;
+        }
+        resolvedQuestions.push(found.question);
+      }
+      if (allValid) {
+        candidateLists.push(resolvedQuestions);
+      }
+    }
+  }
+  if (fallbackExamQuestions && fallbackExamQuestions.length > 0) {
+    candidateLists.push(fallbackExamQuestions);
+  }
+
+  for (const candidateQuestions of candidateLists) {
+    const matched = countMatchedAnswers(candidateQuestions, answers);
+    if (matched > bestMatched) {
+      bestMatched = matched;
+      effectiveExam = { ...exam, questions: candidateQuestions };
+    }
+  }
+
+  const grade = gradeExamSubmission(effectiveExam, answers);
   const studentUid = (await verifyStudentToken(req)) ?? `anon-${ip}`;
 
   let submissionId: string | null = null;

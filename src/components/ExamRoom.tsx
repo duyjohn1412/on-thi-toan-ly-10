@@ -67,6 +67,36 @@ export function ExamRoom({
     ? `exam-draft:assign-${assignmentCode}`
     : `exam-draft:${exam.id}`;
   const totalSeconds = exam.durationMinutes * 60;
+  const examQuestionIds = useMemo(() => exam.questions.map((q) => q.id), [exam.questions]);
+
+  const isDraftCompatible = useCallback(
+    (parsed: { questionIds?: unknown; answers?: StudentAnswers }): boolean => {
+      const idSet = new Set(examQuestionIds);
+      if (Array.isArray(parsed.questionIds)) {
+        const draftIds = parsed.questionIds.filter((id): id is string => typeof id === 'string');
+        if (draftIds.length !== examQuestionIds.length) return false;
+        return draftIds.every((id) => idSet.has(id));
+      }
+      const ans = parsed.answers;
+      if (!ans) return true;
+      const answeredKeys = [
+        ...Object.keys(ans.mcq ?? {}).filter((k) => Boolean(ans.mcq?.[k])),
+        ...Object.keys(ans.tf ?? {}).filter((k) => {
+          const entry = ans.tf?.[k];
+          return Boolean(
+            entry &&
+              (typeof entry.a === 'boolean' ||
+                typeof entry.b === 'boolean' ||
+                typeof entry.c === 'boolean' ||
+                typeof entry.d === 'boolean')
+          );
+        }),
+        ...Object.keys(ans.short ?? {}).filter((k) => Boolean(ans.short?.[k]?.trim())),
+      ];
+      return answeredKeys.every((k) => idSet.has(k));
+    },
+    [examQuestionIds]
+  );
 
   const [phase, setPhase] = useState<Phase>('intro');
   const [studentName, setStudentName] = useState('');
@@ -106,14 +136,23 @@ export function ExamRoom({
         }
         const rawDraft = localStorage.getItem(draftKey);
         if (rawDraft) {
-          setHasDraft(true);
+          const parsed = JSON.parse(rawDraft) as {
+            questionIds?: unknown;
+            answers?: StudentAnswers;
+          };
+          if (isDraftCompatible(parsed)) {
+            setHasDraft(true);
+          } else {
+            localStorage.removeItem(draftKey);
+            setHasDraft(false);
+          }
         }
       } catch {
         // ignore localStorage errors
       }
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [draftKey]);
+  }, [draftKey, isDraftCompatible]);
 
   // Persist draft while taking exam
   useEffect(() => {
@@ -121,12 +160,12 @@ export function ExamRoom({
     try {
       localStorage.setItem(
         draftKey,
-        JSON.stringify({ answers, flagged, remainingSeconds })
+        JSON.stringify({ questionIds: examQuestionIds, answers, flagged, remainingSeconds })
       );
     } catch {
       // ignore storage quota
     }
-  }, [phase, answers, flagged, remainingSeconds, draftKey]);
+  }, [phase, answers, flagged, remainingSeconds, draftKey, examQuestionIds]);
 
   const isQuestionAnswered = useCallback(
     (q: PublicQuestion): boolean => {
@@ -173,6 +212,7 @@ export function ExamRoom({
         body: JSON.stringify({
           examId: exam.id,
           ...(assignmentCode ? { assignmentCode } : {}),
+          questionIds: examQuestionIds,
           studentName: studentName.trim(),
           studentClass: studentClass.trim(),
           studentContact: studentContact.trim(),
@@ -208,6 +248,7 @@ export function ExamRoom({
     assignmentCode,
     draftKey,
     exam.id,
+    examQuestionIds,
     remainingSeconds,
     studentClass,
     studentContact,
@@ -252,14 +293,22 @@ export function ExamRoom({
         const raw = localStorage.getItem(draftKey);
         if (raw) {
           const parsed = JSON.parse(raw) as {
+            questionIds?: unknown;
             answers?: StudentAnswers;
             flagged?: Record<string, boolean>;
             remainingSeconds?: number;
           };
-          if (parsed.answers) setAnswers(parsed.answers);
-          if (parsed.flagged) setFlagged(parsed.flagged);
-          if (typeof parsed.remainingSeconds === 'number' && parsed.remainingSeconds > 0) {
-            setRemainingSeconds(parsed.remainingSeconds);
+          if (isDraftCompatible(parsed)) {
+            if (parsed.answers) setAnswers(parsed.answers);
+            if (parsed.flagged) setFlagged(parsed.flagged);
+            if (typeof parsed.remainingSeconds === 'number' && parsed.remainingSeconds > 0) {
+              setRemainingSeconds(parsed.remainingSeconds);
+            }
+          } else {
+            localStorage.removeItem(draftKey);
+            setAnswers({ mcq: {}, tf: {}, short: {} });
+            setFlagged({});
+            setRemainingSeconds(totalSeconds);
           }
         }
       } else {
