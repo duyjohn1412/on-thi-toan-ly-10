@@ -3,7 +3,7 @@
 import { Clock, ExternalLink, FileDown, Play, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import type { CategoryId, ExamSummary, Subject, Term } from '@/types/exam';
+import type { CategoryId, ExamOrigin, ExamSummary, Subject, Term } from '@/types/exam';
 
 interface ExamCatalogProps {
   exams: ExamSummary[];
@@ -25,22 +25,32 @@ export function ExamCatalog({ exams, initialCategory = '' }: ExamCatalogProps) {
   const [term, setTerm] = useState<'' | Term>(
     validInitial.endsWith('gk1') ? 'gk1' : validInitial.endsWith('ck1') ? 'ck1' : ''
   );
+  const [originFilter, setOriginFilter] = useState<'' | ExamOrigin>('');
   const [query, setQuery] = useState('');
 
   const toanCount = exams.filter((e) => e.subject === 'toan').length;
   const lyCount = exams.filter((e) => e.subject === 'vat-li').length;
+  const schoolCount = exams.filter((e) => e.origin === 'school').length;
+  const practiceCount = exams.length - schoolCount;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return exams.filter((e) => {
       if (subject && e.subject !== subject) return false;
       if (term && e.term !== term) return false;
-      if (q && !e.title.toLowerCase().includes(q) && !e.code.toLowerCase().includes(q)) {
+      if (originFilter === 'school' && e.origin !== 'school') return false;
+      if (originFilter === 'practice' && e.origin === 'school') return false;
+      if (
+        q &&
+        !e.title.toLowerCase().includes(q) &&
+        !e.code.toLowerCase().includes(q) &&
+        !e.sourceNote.toLowerCase().includes(q)
+      ) {
         return false;
       }
       return true;
     });
-  }, [exams, subject, term, query]);
+  }, [exams, subject, term, originFilter, query]);
 
   const badgeLabel = (cat: CategoryId) => {
     switch (cat) {
@@ -106,24 +116,66 @@ export function ExamCatalog({ exams, initialCategory = '' }: ExamCatalogProps) {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Ví dụ: Đề số 05, TOAN-GK1..."
+                placeholder="Ví dụ: Ngô Quyền, Bắc Ninh, Đề số 05..."
                 className="min-h-11 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900"
               />
             </div>
           </div>
         </div>
 
-        <p className="mt-3 text-xs text-slate-500">
-          Đang hiển thị <strong>{filtered.length}</strong> / {exams.length} đề thi chuẩn cấu trúc mới.
-        </p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Lọc theo nguồn đề">
+            <button
+              type="button"
+              aria-pressed={originFilter === ''}
+              onClick={() => setOriginFilter('')}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                originFilter === ''
+                  ? 'bg-slate-900 text-white'
+                  : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              Tất cả ({exams.length})
+            </button>
+            <button
+              type="button"
+              aria-pressed={originFilter === 'school'}
+              onClick={() => setOriginFilter('school')}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                originFilter === 'school'
+                  ? 'bg-emerald-700 text-white'
+                  : 'border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+              }`}
+            >
+              Đề gốc từ nguồn ({schoolCount})
+            </button>
+            <button
+              type="button"
+              aria-pressed={originFilter === 'practice'}
+              onClick={() => setOriginFilter('practice')}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                originFilter === 'practice'
+                  ? 'bg-blue-700 text-white'
+                  : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              Đề tự luyện ({practiceCount})
+            </button>
+          </div>
+
+          <p className="text-xs text-slate-500">
+            Đang hiển thị <strong>{filtered.length}</strong> / {exams.length} đề thi trong hệ thống.
+          </p>
+        </div>
       </search>
 
       <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3.5 text-xs leading-relaxed text-emerald-950 sm:flex-row sm:items-center sm:justify-between">
         <p>
-          <strong>Minh bạch nguồn đề:</strong> 120 đề thi làm trực tuyến dưới đây là{' '}
-          <strong>bộ đề tự luyện biên soạn chuẩn cấu trúc 2025</strong> (SGK Kết nối tri thức) để chấm điểm
-          tự động. Để xem và tải <strong>đề gốc PDF của các trường THPT / Sở GD</strong> từ ToanMath,
-          VietJack và Google Drive, mời bạn mở Kho tài liệu nguồn.
+          <strong>Minh bạch nguồn đề:</strong> {exams.length} đề thi làm trực tuyến gồm{' '}
+          <strong>{schoolCount} đề gốc</strong> được chuyển từ đề của các trường THPT / Sở GD (ToanMath,
+          Thư Viện Học Liệu) và <strong>{practiceCount} đề tự luyện</strong> biên soạn chuẩn cấu trúc 2025
+          (SGK Kết nối tri thức). Đề gốc được gắn nhãn <strong>“Đề gốc từ nguồn”</strong> kèm liên kết
+          nguồn; để xem và tải PDF gốc, mời bạn mở Kho tài liệu nguồn.
         </p>
         <Link
           href="/tai-lieu"
@@ -179,8 +231,14 @@ export function ExamCatalog({ exams, initialCategory = '' }: ExamCatalogProps) {
                   <h2 className="mt-3 text-base font-bold text-slate-900">{exam.title}</h2>
                   <p className="mt-1 text-xs text-slate-500">
                     Mã đề: <code className="font-mono text-slate-700">{exam.code}</code> ·{' '}
-                    {exam.questionCounts.mcq} TN + {exam.questionCounts.tf} Đ/S +{' '}
-                    {exam.questionCounts.short} TLN ({exam.questionCounts.total} câu)
+                    {[
+                      exam.questionCounts.mcq > 0 ? `${exam.questionCounts.mcq} TN` : null,
+                      exam.questionCounts.tf > 0 ? `${exam.questionCounts.tf} Đ/S` : null,
+                      exam.questionCounts.short > 0 ? `${exam.questionCounts.short} TLN` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' + ')}{' '}
+                    ({exam.questionCounts.total} câu)
                   </p>
                   <p className="mt-2 text-xs text-slate-600">
                     {exam.sourceNote}

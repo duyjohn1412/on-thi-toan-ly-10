@@ -578,7 +578,7 @@ export function AdminAssignmentManager({
                 >
                   {filteredExams.map((ex) => (
                     <option key={ex.id} value={ex.id}>
-                      [{ex.code}] {ex.title} ({ex.durationMinutes}p · {ex.questionCounts.total} câu)
+                      {ex.origin === 'school' ? '[Đề gốc] ' : ''}[{ex.code}] {ex.title} ({ex.durationMinutes}p · {ex.questionCounts.total} câu)
                     </option>
                   ))}
                 </select>

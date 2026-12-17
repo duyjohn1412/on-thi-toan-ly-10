@@ -2,7 +2,7 @@ import katex from 'katex';
 import { ALL_EXAMS, ALL_POOL_ITEMS } from '../src/data/exams';
 import { fmtDot, fmtNum } from '../src/data/exams/helpers';
 import { getQuestionSkeleton } from '../src/data/exams/skeleton';
-import { CATEGORY_META } from '../src/lib/curriculum';
+import { CATEGORY_META, CHAPTERS } from '../src/lib/curriculum';
 import { gradeExamSubmission, stripExamSecrets } from '../src/lib/grading';
 import type {
   CategoryId,
@@ -177,6 +177,14 @@ function main() {
     'ly-gk1': 0,
     'ly-ck1': 0,
   };
+  const practiceCategoryCounts: Record<CategoryId, number> = {
+    'toan-gk1': 0,
+    'toan-ck1': 0,
+    'ly-gk1': 0,
+    'ly-ck1': 0,
+  };
+  let schoolExamCount = 0;
+  let practiceExamCount = 0;
   const seenExamIds = new Set<string>();
   const seenQuestionIds = new Set<string>();
   let totalQuestions = 0;
@@ -190,22 +198,40 @@ function main() {
     seenExamIds.add(exam.id);
     categoryCounts[exam.category] += 1;
 
-    if (exam.origin !== 'school' && /THPT|Sở GD/i.test(exam.title)) {
-      errors.push(
-        `${exam.id}: Practice exam title must not contain fake school/department names: "${exam.title}"`
-      );
+    const isSchool = exam.origin === 'school';
+    if (isSchool) {
+      schoolExamCount += 1;
+      if (!exam.sourceUrl?.startsWith('https://')) {
+        errors.push(`${exam.id}: School exam missing valid https:// sourceUrl`);
+      }
+      if (exam.questions.length === 0) {
+        errors.push(`${exam.id}: School exam has 0 questions`);
+      }
+    } else {
+      practiceExamCount += 1;
+      practiceCategoryCounts[exam.category] += 1;
+      if (/THPT|Sở GD/i.test(exam.title)) {
+        errors.push(
+          `${exam.id}: Practice exam title must not contain fake school/department names: "${exam.title}"`
+        );
+      }
     }
 
     const meta = CATEGORY_META[exam.category];
+    const subjectChapterIds = new Set(
+      CHAPTERS.filter((c) => c.subject === exam.subject).map((c) => c.id)
+    );
     const mcq = exam.questions.filter((q) => q.type === 'mcq');
     const tf = exam.questions.filter((q) => q.type === 'tf');
     const shortQ = exam.questions.filter((q) => q.type === 'short');
 
-    const expectedMcq = exam.subject === 'toan' ? 12 : 18;
-    if (mcq.length !== expectedMcq || tf.length !== 4 || shortQ.length !== 6) {
-      errors.push(
-        `${exam.id}: Invalid question counts (mcq=${mcq.length}, tf=${tf.length}, short=${shortQ.length})`
-      );
+    if (!isSchool) {
+      const expectedMcq = exam.subject === 'toan' ? 12 : 18;
+      if (mcq.length !== expectedMcq || tf.length !== 4 || shortQ.length !== 6) {
+        errors.push(
+          `${exam.id}: Invalid question counts (mcq=${mcq.length}, tf=${tf.length}, short=${shortQ.length})`
+        );
+      }
     }
 
     const seenPromptsInExam = new Set<string>();
@@ -219,12 +245,18 @@ function main() {
       }
       seenQuestionIds.add(q.id);
 
-      if (seenPromptsInExam.has(q.prompt)) {
+      if (!isSchool && seenPromptsInExam.has(q.prompt)) {
         errors.push(`${exam.id}/${q.id}: Duplicate prompt inside same exam`);
       }
       seenPromptsInExam.add(q.prompt);
 
-      if (!meta.allowedChapterIds.includes(q.chapterId)) {
+      if (isSchool) {
+        if (!subjectChapterIds.has(q.chapterId)) {
+          errors.push(
+            `${exam.id}/${q.id}: Invalid chapterId "${q.chapterId}" for subject ${exam.subject}`
+          );
+        }
+      } else if (!meta.allowedChapterIds.includes(q.chapterId)) {
         errors.push(
           `${exam.id}/${q.id}: Forbidden chapterId "${q.chapterId}" for ${exam.category}`
         );
@@ -239,7 +271,7 @@ function main() {
         validateDiagramSpec(`${exam.id}/${q.id}.solutionDiagram`, q.solutionDiagram, errors);
       }
 
-      if (q.explanation.trim().length < 45) {
+      if (!isSchool && q.explanation.trim().length < 45) {
         errors.push(
           `${exam.id}/${q.id}: Explanation too brief (${q.explanation.trim().length} chars)`
         );
@@ -252,16 +284,18 @@ function main() {
         }
       }
 
-      const joinedLower = allTexts.join(' ').toLowerCase();
-      for (const kw of FORBIDDEN_KEYWORDS[exam.category]) {
-        const regex = new RegExp(
-          `(^|[^\\p{L}])${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`,
-          'iu'
-        );
-        if (regex.test(joinedLower)) {
-          errors.push(
-            `${exam.id}/${q.id}: Found forbidden keyword "${kw}" for ${exam.category}`
+      if (!isSchool) {
+        const joinedLower = allTexts.join(' ').toLowerCase();
+        for (const kw of FORBIDDEN_KEYWORDS[exam.category]) {
+          const regex = new RegExp(
+            `(^|[^\\p{L}])${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`,
+            'iu'
           );
+          if (regex.test(joinedLower)) {
+            errors.push(
+              `${exam.id}/${q.id}: Found forbidden keyword "${kw}" for ${exam.category}`
+            );
+          }
         }
       }
 
@@ -310,7 +344,13 @@ function main() {
     }
 
     const grade = gradeExamSubmission(exam, perfectAnswers);
-    if (grade.score !== 10 || grade.maxScore !== 10) {
+    if (isSchool) {
+      if (grade.maxScore <= 0 || grade.score !== grade.maxScore) {
+        errors.push(
+          `${exam.id}: Perfect school submission scored ${grade.score}/${grade.maxScore}`
+        );
+      }
+    } else if (grade.score !== 10 || grade.maxScore !== 10) {
       errors.push(
         `${exam.id}: Perfect submission scored ${grade.score}/${grade.maxScore} instead of 10/10`
       );
@@ -324,6 +364,12 @@ function main() {
     const stripped = stripExamSecrets(exam);
     if (stripped.origin !== exam.origin) {
       errors.push(`${exam.id}: stripExamSecrets did not preserve origin`);
+    }
+    if (isSchool && stripped.sourceUrl !== exam.sourceUrl) {
+      errors.push(`${exam.id}: stripExamSecrets did not preserve sourceUrl`);
+    }
+    if (JSON.stringify(stripped.scoring ?? null) !== JSON.stringify(exam.scoring ?? null)) {
+      errors.push(`${exam.id}: stripExamSecrets did not preserve scoring`);
     }
     const strippedJson = JSON.stringify(stripped);
     for (const secretKey of [
@@ -405,16 +451,16 @@ function main() {
     }
   }
 
-  for (const [cat, count] of Object.entries(categoryCounts)) {
+  for (const [cat, count] of Object.entries(practiceCategoryCounts)) {
     if (count < 30) {
-      errors.push(`Category ${cat} has only ${count} exams (minimum 30 required).`);
+      errors.push(`Category ${cat} has only ${count} practice exams (minimum 30 required).`);
     }
   }
 
-  // Cross-exam & intra-exam template diversity gates
-  console.log('=== DIVERSITY AUDIT ===');
+  // Cross-exam & intra-exam template diversity gates (practice exams)
+  console.log('=== DIVERSITY AUDIT (PRACTICE EXAMS) ===');
   for (const cat of ['toan-gk1', 'toan-ck1', 'ly-gk1', 'ly-ck1'] as const) {
-    const catExams = ALL_EXAMS.filter((e) => e.category === cat);
+    const catExams = ALL_EXAMS.filter((e) => e.category === cat && e.origin !== 'school');
     const catSkeletons = new Set<string>();
     let adjOverlapSum = 0;
     let maxAdjOverlap = 0;
@@ -467,6 +513,7 @@ function main() {
 
   console.log('=== EXAM VERIFICATION SUMMARY ===');
   console.log('Exams per category:', categoryCounts);
+  console.log(`School exams: ${schoolExamCount} | Practice exams: ${practiceExamCount}`);
   console.log(`Total exams: ${ALL_EXAMS.length}`);
   console.log(`Total questions: ${totalQuestions}`);
   console.log(`Diagrams (prompt / solution): ${diagramCount} / ${solutionDiagramCount}`);

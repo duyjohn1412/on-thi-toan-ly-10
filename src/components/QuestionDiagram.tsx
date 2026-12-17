@@ -454,12 +454,15 @@ function renderVtGraph(spec: Extract<DiagramSpec, { kind: 'vt-graph' }>, uid: st
   const padB = 36;
   const padT = 24;
   const padR = 26;
+  const vMin = Math.min(0, spec.vMin ?? 0);
+  const vMax = Math.max(spec.vMax, 1);
   const toX = (t: number) => padL + (t / Math.max(1, spec.tMax)) * (W - padL - padR);
-  const toY = (v: number) => H - padB - (v / Math.max(1, spec.vMax)) * (H - padB - padT);
+  const toY = (v: number) => H - padB - ((v - vMin) / (vMax - vMin)) * (H - padB - padT);
+  const zeroY = toY(0);
   const linePts = spec.points.map((p) => `${toX(p.t).toFixed(1)},${toY(p.v).toFixed(1)}`).join(' ');
   const firstX = toX(spec.points[0]?.t ?? 0);
   const lastX = toX(spec.points[spec.points.length - 1]?.t ?? 0);
-  const polyPts = `${firstX},${H - padB} ${linePts} ${lastX},${H - padB}`;
+  const polyPts = `${firstX},${zeroY} ${linePts} ${lastX},${zeroY}`;
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={spec.caption || 'Đồ thị vận tốc - thời gian (v - t)'}>
@@ -468,9 +471,9 @@ function renderVtGraph(spec: Extract<DiagramSpec, { kind: 'vt-graph' }>, uid: st
           <path d="M0,0 L7,3.5 L0,7 Z" fill="#475569" />
         </marker>
       </defs>
-      <line x1={padL} y1={H - padB} x2={W - padR + 12} y2={H - padB} stroke="#475569" strokeWidth="1.5" markerEnd={`url(#${uid}-vt)`} />
-      <line x1={padL} y1={H - padB} x2={padL} y2={padT - 10} stroke="#475569" strokeWidth="1.5" markerEnd={`url(#${uid}-vt)`} />
-      <text x={W - padR + 8} y={H - padB + 16} fontSize="11" fontWeight="700" fill="#334155">t (s)</text>
+      <line x1={padL} y1={zeroY} x2={W - padR + 12} y2={zeroY} stroke="#475569" strokeWidth="1.5" markerEnd={`url(#${uid}-vt)`} />
+      <line x1={padL} y1={H - padB + 8} x2={padL} y2={padT - 10} stroke="#475569" strokeWidth="1.5" markerEnd={`url(#${uid}-vt)`} />
+      <text x={W - padR + 8} y={zeroY + 16} fontSize="11" fontWeight="700" fill="#334155">t (s)</text>
       <text x={padL - 10} y={padT - 4} textAnchor="end" fontSize="11" fontWeight="700" fill="#334155">
         v ({spec.unitV ?? 'm/s'})
       </text>
@@ -478,18 +481,73 @@ function renderVtGraph(spec: Extract<DiagramSpec, { kind: 'vt-graph' }>, uid: st
         <polygon points={polyPts} fill="#3b82f6" fillOpacity="0.16" />
       )}
       <polyline points={linePts} fill="none" stroke="#2563eb" strokeWidth="2.6" strokeLinejoin="round" />
+      {vMin < 0 && (
+        <text x={padL - 6} y={zeroY + 4} textAnchor="end" fontSize="10" fontWeight="600" fill="#475569">
+          0
+        </text>
+      )}
       {spec.points.map((p, i) => {
         const px = toX(p.t);
         const py = toY(p.v);
         return (
           <g key={i}>
-            {p.t > 0 && <line x1={px} y1={py} x2={px} y2={H - padB} stroke="#cbd5e1" strokeWidth="1" strokeDasharray="3 3" />}
-            {p.v > 0 && <line x1={padL} y1={py} x2={px} y2={py} stroke="#cbd5e1" strokeWidth="1" strokeDasharray="3 3" />}
+            {p.t > 0 && <line x1={px} y1={py} x2={px} y2={zeroY} stroke="#cbd5e1" strokeWidth="1" strokeDasharray="3 3" />}
+            {p.v !== 0 && <line x1={padL} y1={py} x2={px} y2={py} stroke="#cbd5e1" strokeWidth="1" strokeDasharray="3 3" />}
             <circle cx={px} cy={py} r="4" fill="#1d4ed8" stroke="#ffffff" strokeWidth="1.5" />
             <text x={px} y={H - padB + 15} textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#334155">{fmtAxis(p.t)}</text>
-            {p.v > 0 && (
+            {p.v !== 0 && (
               <text x={padL - 6} y={py + 4} textAnchor="end" fontSize="10.5" fontWeight="600" fill="#334155">{fmtAxis(p.v)}</text>
             )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function renderVtGraphSet(spec: Extract<DiagramSpec, { kind: 'vt-graph-set' }>, uid: string) {
+  const cellW = 210;
+  const cellH = 170;
+  const cols = 2;
+  const rows = Math.ceil(spec.panels.length / cols);
+  const W = cellW * cols;
+  const H = cellH * rows;
+  const padL = 34;
+  const padB = 30;
+  const padT = 18;
+  const padR = 14;
+  const vMin = Math.min(0, spec.vMin ?? 0);
+  const vMax = Math.max(1, spec.vMax);
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={spec.caption || 'Bộ đồ thị vận tốc - thời gian'}>
+      <defs>
+        <marker id={`${uid}-vtset`} markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#475569" />
+        </marker>
+      </defs>
+      {spec.panels.map((panel, idx) => {
+        const ox = (idx % cols) * cellW;
+        const oy = Math.floor(idx / cols) * cellH;
+        const toX = (t: number) =>
+          ox + padL + (t / Math.max(1, spec.tMax)) * (cellW - padL - padR);
+        const toY = (v: number) =>
+          oy + cellH - padB - ((v - vMin) / (vMax - vMin)) * (cellH - padB - padT);
+        const zeroY = toY(0);
+        const pts = panel.points
+          .map((p) => `${toX(p.t).toFixed(1)},${toY(p.v).toFixed(1)}`)
+          .join(' ');
+        return (
+          <g key={idx}>
+            <line x1={ox + padL} y1={zeroY} x2={ox + cellW - padR + 4} y2={zeroY} stroke="#64748b" strokeWidth="1.2" markerEnd={`url(#${uid}-vtset)`} />
+            <line x1={ox + padL} y1={oy + cellH - padB + 4} x2={ox + padL} y2={oy + padT - 4} stroke="#64748b" strokeWidth="1.2" markerEnd={`url(#${uid}-vtset)`} />
+            <text x={ox + padL - 6} y={oy + padT - 2} textAnchor="end" fontSize="9.5" fontWeight="700" fill="#334155">v</text>
+            <text x={ox + cellW - padR + 2} y={zeroY - 5} textAnchor="end" fontSize="9.5" fontWeight="700" fill="#334155">t</text>
+            <text x={ox + padL - 4} y={zeroY + 11} textAnchor="end" fontSize="9" fill="#475569">O</text>
+            <polyline points={pts} fill="none" stroke="#2563eb" strokeWidth="2.4" strokeLinejoin="round" />
+            <text x={ox + cellW / 2} y={oy + cellH - 6} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0f172a">
+              {panel.label}
+            </text>
           </g>
         );
       })}
@@ -504,9 +562,19 @@ function renderDtGraph(spec: Extract<DiagramSpec, { kind: 'dt-graph' }>, uid: st
   const padB = 36;
   const padT = 24;
   const padR = 26;
+  const dMax = Math.max(1, spec.dMax);
   const toX = (t: number) => padL + (t / Math.max(1, spec.tMax)) * (W - padL - padR);
-  const toY = (d: number) => H - padB - (d / Math.max(1, spec.dMax)) * (H - padB - padT);
-  const linePts = spec.points.map((p) => `${toX(p.t).toFixed(1)},${toY(p.d).toFixed(1)}`).join(' ');
+  const toY = (d: number) => H - padB - (d / dMax) * (H - padB - padT);
+  const series =
+    spec.series && spec.series.length > 0
+      ? spec.series
+      : [{ points: spec.points, color: 'emerald' as const }];
+  const xTickLabel = (t: number) => spec.xTicks?.find((tick) => tick.t === t)?.label ?? fmtAxis(t);
+  const allPoints = series.flatMap((s) =>
+    s.points.map((p) => ({ ...p, color: PALETTE[s.color ?? 'emerald'] }))
+  );
+  const uniqueT = Array.from(new Set(allPoints.map((p) => p.t).filter((t) => t > 0)));
+  const uniqueD = Array.from(new Set(allPoints.map((p) => p.d).filter((d) => d > 0)));
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={spec.caption || 'Đồ thị độ dịch chuyển - thời gian (d - t)'}>
@@ -517,23 +585,69 @@ function renderDtGraph(spec: Extract<DiagramSpec, { kind: 'dt-graph' }>, uid: st
       </defs>
       <line x1={padL} y1={H - padB} x2={W - padR + 12} y2={H - padB} stroke="#475569" strokeWidth="1.5" markerEnd={`url(#${uid}-dt)`} />
       <line x1={padL} y1={H - padB} x2={padL} y2={padT - 10} stroke="#475569" strokeWidth="1.5" markerEnd={`url(#${uid}-dt)`} />
-      <text x={W - padR + 8} y={H - padB + 16} fontSize="11" fontWeight="700" fill="#334155">t (s)</text>
+      <text x={padL - 6} y={H - padB + 14} textAnchor="end" fontSize="10" fontWeight="600" fill="#475569">0</text>
+      <text x={W - padR + 8} y={H - padB + 16} fontSize="11" fontWeight="700" fill="#334155">t</text>
       <text x={padL - 10} y={padT - 4} textAnchor="end" fontSize="11" fontWeight="700" fill="#334155">
         d ({spec.unitD ?? 'm'})
       </text>
-      <polyline points={linePts} fill="none" stroke="#059669" strokeWidth="2.6" strokeLinejoin="round" />
-      {spec.points.map((p, i) => {
+      {series.map((s, si) => {
+        const color = PALETTE[s.color ?? 'emerald'];
+        const linePts = s.points
+          .map((p) => `${toX(p.t).toFixed(1)},${toY(p.d).toFixed(1)}`)
+          .join(' ');
+        const labelPoint = s.points[s.points.length - 1];
+        return (
+          <g key={si}>
+            <polyline points={linePts} fill="none" stroke={color} strokeWidth="2.6" strokeLinejoin="round" />
+            {s.label && labelPoint && (
+              <text
+                x={toX(labelPoint.t) - 8}
+                y={toY(labelPoint.d) + 14 + si * 13}
+                textAnchor="end"
+                fontSize="11"
+                fontWeight="700"
+                fill={color}
+              >
+                ({s.label})
+              </text>
+            )}
+          </g>
+        );
+      })}
+      {uniqueT.map((t) => (
+        <text
+          key={`xt-${t}`}
+          x={toX(t)}
+          y={H - padB + 15}
+          textAnchor="middle"
+          fontSize="10"
+          fontWeight="600"
+          fill="#334155"
+        >
+          {xTickLabel(t)}
+        </text>
+      ))}
+      {uniqueD.map((d) => (
+        <text
+          key={`yd-${d}`}
+          x={padL - 6}
+          y={toY(d) + 4}
+          textAnchor="end"
+          fontSize="10"
+          fontWeight="600"
+          fill="#334155"
+        >
+          {fmtAxis(d)}
+        </text>
+      ))}
+      {allPoints.map((p, i) => {
         const px = toX(p.t);
         const py = toY(p.d);
         return (
-          <g key={i}>
-            {p.t > 0 && <line x1={px} y1={py} x2={px} y2={H - padB} stroke="#cbd5e1" strokeWidth="1" strokeDasharray="3 3" />}
-            {p.d > 0 && <line x1={padL} y1={py} x2={px} y2={py} stroke="#cbd5e1" strokeWidth="1" strokeDasharray="3 3" />}
-            <circle cx={px} cy={py} r="4" fill="#047857" stroke="#ffffff" strokeWidth="1.5" />
-            <text x={px} y={H - padB + 15} textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#334155">{fmtAxis(p.t)}</text>
-            {p.d > 0 && (
-              <text x={padL - 6} y={py + 4} textAnchor="end" fontSize="10.5" fontWeight="600" fill="#334155">{fmtAxis(p.d)}</text>
-            )}
+          <g key={`p${i}`}>
+            {p.t > 0 && <line x1={px} y1={py} x2={px} y2={H - padB} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="3 3" />}
+            {p.d > 0 && <line x1={padL} y1={py} x2={px} y2={py} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="3 3" />}
+            <circle cx={px} cy={py} r="3.5" fill={p.color} stroke="#ffffff" strokeWidth="1.5" />
           </g>
         );
       })}
@@ -861,6 +975,9 @@ export function QuestionDiagram({ spec }: { spec: DiagramSpec }) {
       break;
     case 'dt-graph':
       svg = renderDtGraph(spec, uid);
+      break;
+    case 'vt-graph-set':
+      svg = renderVtGraphSet(spec, uid);
       break;
     case 'projectile':
       svg = renderProjectile(spec, uid);

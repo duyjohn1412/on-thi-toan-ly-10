@@ -1,5 +1,6 @@
 import type {
   Exam,
+  ExamScoring,
   GradedQuestionResult,
   GradeSummary,
   PublicExam,
@@ -109,6 +110,7 @@ export function stripExamSecrets(exam: Exam): PublicExam {
     sourceNote: exam.sourceNote,
     ...(exam.origin ? { origin: exam.origin } : {}),
     ...(exam.sourceUrl ? { sourceUrl: exam.sourceUrl } : {}),
+    ...(exam.scoring ? { scoring: exam.scoring } : {}),
     questions: exam.questions.map(stripQuestionSecret),
   };
 }
@@ -116,9 +118,12 @@ export function stripExamSecrets(exam: Exam): PublicExam {
 export function gradeSingleQuestion(
   question: Question,
   subject: Subject,
-  answers: StudentAnswers
+  answers: StudentAnswers,
+  scoring?: ExamScoring
 ): GradedQuestionResult {
-  const shortMaxScore = subject === 'toan' ? 0.5 : 0.25;
+  const mcqPoints = scoring?.mcq ?? 0.25;
+  const tfMaxPoints = scoring?.tf ?? 1.0;
+  const shortMaxScore = scoring?.short ?? (subject === 'toan' ? 0.5 : 0.25);
 
   const solDiagram = question.solutionDiagram ? { solutionDiagram: question.solutionDiagram } : {};
 
@@ -129,8 +134,8 @@ export function gradeSingleQuestion(
       questionId: question.id,
       type: 'mcq',
       chapterId: question.chapterId,
-      score: isCorrect ? 0.25 : 0,
-      maxScore: 0.25,
+      score: isCorrect ? mcqPoints : 0,
+      maxScore: mcqPoints,
       isCorrect,
       studentAnswer: picked,
       correctAnswer: question.correctOption,
@@ -156,13 +161,13 @@ export function gradeSingleQuestion(
       }
     }
 
-    const score = TF_SCORE_TABLE[matched] ?? 0;
+    const score = (TF_SCORE_TABLE[matched] ?? 0) * tfMaxPoints;
     return {
       questionId: question.id,
       type: 'tf',
       chapterId: question.chapterId,
       score,
-      maxScore: 1.0,
+      maxScore: tfMaxPoints,
       isCorrect: matched === 4,
       studentAnswer: studentMap,
       correctAnswer: correctMap,
@@ -211,7 +216,7 @@ export function gradeExamSubmission(exam: Exam, answers: StudentAnswers): GradeS
   let maxScore = 0;
 
   const results: GradedQuestionResult[] = exam.questions.map((question) => {
-    const res = gradeSingleQuestion(question, exam.subject, answers);
+    const res = gradeSingleQuestion(question, exam.subject, answers, exam.scoring);
     maxScore += res.maxScore;
     if (question.type === 'mcq') part1Score += res.score;
     else if (question.type === 'tf') part2Score += res.score;

@@ -16,9 +16,18 @@ const CATEGORY_ORDER: CategoryId[] = ['toan-gk1', 'toan-ck1', 'ly-gk1', 'ly-ck1'
 
 export default function HomePage() {
   const summaries = getExamSummaries();
+  const schoolCount = summaries.filter((s) => s.origin === 'school').length;
+  const practiceCount = summaries.length - schoolCount;
   const countsByCategory = CATEGORY_ORDER.reduce<Record<CategoryId, number>>(
     (acc, cat) => {
       acc[cat] = summaries.filter((s) => s.category === cat).length;
+      return acc;
+    },
+    { 'toan-gk1': 0, 'toan-ck1': 0, 'ly-gk1': 0, 'ly-ck1': 0 }
+  );
+  const schoolCountsByCategory = CATEGORY_ORDER.reduce<Record<CategoryId, number>>(
+    (acc, cat) => {
+      acc[cat] = summaries.filter((s) => s.category === cat && s.origin === 'school').length;
       return acc;
     },
     { 'toan-gk1': 0, 'toan-ck1': 0, 'ly-gk1': 0, 'ly-ck1': 0 }
@@ -37,10 +46,11 @@ export default function HomePage() {
             Phòng Luyện Đề Toán 10 &amp; Vật lí 10 — Giữa &amp; Cuối Học kì 1
           </h1>
           <p className="mt-3 text-base leading-relaxed text-slate-600">
-            Hệ thống <strong>{summaries.length} đề thi chuẩn</strong> (mỗi loại{' '}
-            {countsByCategory['toan-gk1']} đề) và kho
-            bài tập phân theo từng chương. Có đồng hồ đếm ngược, chấm điểm tự động trên máy chủ,
-            đáp án kèm lời giải chi tiết và hỗ trợ tải PDF đề trắng/đề giải về tự học.
+            Hệ thống <strong>{summaries.length} đề thi</strong> (gồm{' '}
+            <strong>{schoolCount} đề gốc từ trường THPT / Sở GD</strong> và{' '}
+            <strong>{practiceCount} đề tự luyện chuẩn cấu trúc 2025</strong>) cùng kho bài tập
+            phân theo từng chương. Có đồng hồ đếm ngược, chấm điểm tự động trên máy chủ, đáp án
+            kèm lời giải chi tiết và hỗ trợ tải PDF đề trắng/đề giải về tự học.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
@@ -129,7 +139,11 @@ export default function HomePage() {
                       {isMath ? 'Toán 10' : 'Vật lí 10'} · {meta.term === 'gk1' ? 'Giữa HK1' : 'Cuối HK1'}
                     </span>
                     <span className="text-xs font-medium text-slate-500">
-                      {countsByCategory[catId]} đề · {meta.durationMinutes} phút
+                      {countsByCategory[catId]} đề
+                      {schoolCountsByCategory[catId] > 0
+                        ? ` (${schoolCountsByCategory[catId]} đề gốc)`
+                        : ''}{' '}
+                      · {meta.durationMinutes} phút
                     </span>
                   </div>
 

@@ -11,6 +11,7 @@ import { LY_GK1_BANK_QUESTIONS } from './ly-gk1-bank';
 import { LY_GK1_DIVERSE_EXAMS } from './ly-gk1-diverse';
 import { LY_GK1_EXTRA_EXAMS } from './ly-gk1-extra';
 import { LY_GK1_VISUAL_EXAMS } from './ly-gk1-visual';
+import { REAL_EXAMS } from './real-exams';
 import { pickDiverseQuestions } from './skeleton';
 import { TOAN_CK1_EXAMS } from './toan-ck1';
 import { TOAN_CK1_BANK_QUESTIONS } from './toan-ck1-bank';
@@ -68,6 +69,7 @@ const lyCk1 = composeDiverseCategoryExams({
 });
 
 export const ALL_EXAMS: Exam[] = [
+  ...REAL_EXAMS,
   ...toanGk1.exams,
   ...toanCk1.exams,
   ...lyGk1.exams,

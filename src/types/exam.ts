@@ -94,6 +94,7 @@ export type DiagramSpec =
       caption?: string;
       tMax: number;
       vMax: number;
+      vMin?: number;
       points: { t: number; v: number }[];
       shadeArea?: boolean;
       unitV?: string;
@@ -104,7 +105,21 @@ export type DiagramSpec =
       tMax: number;
       dMax: number;
       points: { t: number; d: number }[];
+      series?: {
+        label?: string;
+        color?: 'blue' | 'emerald' | 'rose' | 'amber';
+        points: { t: number; d: number }[];
+      }[];
+      xTicks?: { t: number; label: string }[];
       unitD?: string;
+    }
+  | {
+      kind: 'vt-graph-set';
+      caption?: string;
+      tMax: number;
+      vMax: number;
+      vMin?: number;
+      panels: { label: string; points: { t: number; v: number }[] }[];
     }
   | {
       kind: 'projectile';
@@ -223,6 +238,15 @@ export interface PublicShortQuestion extends BaseQuestion {
 
 export type PublicQuestion = PublicMcqQuestion | PublicTfQuestion | PublicShortQuestion;
 
+export interface ExamScoring {
+  /** Điểm cho mỗi câu trắc nghiệm 4 lựa chọn. */
+  mcq: number;
+  /** Điểm tối đa cho mỗi câu đúng/sai (4 ý). */
+  tf: number;
+  /** Điểm cho mỗi câu trả lời ngắn. */
+  short: number;
+}
+
 export interface Exam {
   id: string;
   code: string;
@@ -235,6 +259,7 @@ export interface Exam {
   sourceNote: string;
   origin?: ExamOrigin;
   sourceUrl?: string;
+  scoring?: ExamScoring;
   questions: Question[];
 }
 
@@ -250,6 +275,7 @@ export interface PublicExam {
   sourceNote: string;
   origin?: ExamOrigin;
   sourceUrl?: string;
+  scoring?: ExamScoring;
   questions: PublicQuestion[];
 }
 

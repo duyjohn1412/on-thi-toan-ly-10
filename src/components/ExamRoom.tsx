@@ -368,6 +368,18 @@ export function ExamRoom({
   const mcqQuestions = exam.questions.filter((q) => q.type === 'mcq');
   const tfQuestions = exam.questions.filter((q) => q.type === 'tf');
   const shortQuestions = exam.questions.filter((q) => q.type === 'short');
+  const mcqPoints = exam.scoring?.mcq ?? 0.25;
+  const tfPoints = exam.scoring?.tf ?? 1;
+  const shortPoints = exam.scoring?.short ?? (exam.subject === 'toan' ? 0.5 : 0.25);
+  const totalPoints =
+    mcqQuestions.length * mcqPoints + tfQuestions.length * tfPoints + shortQuestions.length * shortPoints;
+  const partCount = [mcqQuestions.length, tfQuestions.length, shortQuestions.length].filter(
+    (count) => count > 0
+  ).length;
+  const partsGridClass = partCount >= 3 ? 'sm:grid-cols-3' : partCount === 2 ? 'sm:grid-cols-2' : '';
+  const resultGridClass =
+    partCount >= 3 ? 'sm:grid-cols-4' : partCount === 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2';
+  const fmtPoint = (value: number) => String(value).replace('.', ',');
 
   // --- PHASE 1: INTRO FORM ---
   if (phase === 'intro') {
@@ -428,20 +440,38 @@ export function ExamRoom({
             </div>
           )}
 
-          <div className="mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 text-xs text-slate-700 sm:grid-cols-3">
-            <div>
-              <strong className="block text-slate-900">Phần I ({mcqQuestions.length} câu)</strong>
-              Trắc nghiệm 4 lựa chọn (0,25đ/câu)
-            </div>
-            <div>
-              <strong className="block text-slate-900">Phần II ({tfQuestions.length} câu)</strong>
-              Đúng / Sai 4 ý (tối đa 1,0đ/câu)
-            </div>
-            <div>
-              <strong className="block text-slate-900">Phần III ({shortQuestions.length} câu)</strong>
-              Trả lời ngắn ({exam.subject === 'toan' ? '0,5đ/câu' : '0,25đ/câu'})
-            </div>
+          <div
+            className={`mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 text-xs text-slate-700 ${partsGridClass}`}
+          >
+            {mcqQuestions.length > 0 && (
+              <div>
+                <strong className="block text-slate-900">
+                  Phần I ({mcqQuestions.length} câu)
+                </strong>
+                Trắc nghiệm 4 lựa chọn ({fmtPoint(mcqPoints)}đ/câu)
+              </div>
+            )}
+            {tfQuestions.length > 0 && (
+              <div>
+                <strong className="block text-slate-900">
+                  Phần II ({tfQuestions.length} câu)
+                </strong>
+                Đúng / Sai 4 ý (tối đa {fmtPoint(tfPoints)}đ/câu)
+              </div>
+            )}
+            {shortQuestions.length > 0 && (
+              <div>
+                <strong className="block text-slate-900">
+                  Phần III ({shortQuestions.length} câu)
+                </strong>
+                Trả lời ngắn ({fmtPoint(shortPoints)}đ/câu)
+              </div>
+            )}
           </div>
+
+          <p className="mt-3 text-xs font-semibold text-slate-700">
+            Tổng điểm tối đa: {fmtPoint(Math.round(totalPoints * 100) / 100)}đ
+          </p>
 
           <form onSubmit={(e) => handleStartExam(e, false)} className="mt-6 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -651,25 +681,31 @@ export function ExamRoom({
             </div>
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-4">
-            <div className="rounded-xl bg-slate-50 p-3.5">
-              <div className="text-xs text-slate-500">Phần I (Trắc nghiệm)</div>
-              <div className="mt-1 font-mono text-lg font-bold text-slate-900">
-                {result.grade.part1Score.toFixed(2)} đ
+          <div className={`mt-6 grid gap-3 ${resultGridClass}`}>
+            {mcqQuestions.length > 0 && (
+              <div className="rounded-xl bg-slate-50 p-3.5">
+                <div className="text-xs text-slate-500">Phần I (Trắc nghiệm)</div>
+                <div className="mt-1 font-mono text-lg font-bold text-slate-900">
+                  {result.grade.part1Score.toFixed(2)} đ
+                </div>
               </div>
-            </div>
-            <div className="rounded-xl bg-slate-50 p-3.5">
-              <div className="text-xs text-slate-500">Phần II (Đúng/Sai)</div>
-              <div className="mt-1 font-mono text-lg font-bold text-slate-900">
-                {result.grade.part2Score.toFixed(2)} đ
+            )}
+            {tfQuestions.length > 0 && (
+              <div className="rounded-xl bg-slate-50 p-3.5">
+                <div className="text-xs text-slate-500">Phần II (Đúng/Sai)</div>
+                <div className="mt-1 font-mono text-lg font-bold text-slate-900">
+                  {result.grade.part2Score.toFixed(2)} đ
+                </div>
               </div>
-            </div>
-            <div className="rounded-xl bg-slate-50 p-3.5">
-              <div className="text-xs text-slate-500">Phần III (Trả lời ngắn)</div>
-              <div className="mt-1 font-mono text-lg font-bold text-slate-900">
-                {result.grade.part3Score.toFixed(2)} đ
+            )}
+            {shortQuestions.length > 0 && (
+              <div className="rounded-xl bg-slate-50 p-3.5">
+                <div className="text-xs text-slate-500">Phần III (Trả lời ngắn)</div>
+                <div className="mt-1 font-mono text-lg font-bold text-slate-900">
+                  {result.grade.part3Score.toFixed(2)} đ
+                </div>
               </div>
-            </div>
+            )}
             <div className="rounded-xl bg-slate-50 p-3.5">
               <div className="text-xs text-slate-500">Số câu đúng trọn vẹn</div>
               <div className="mt-1 font-mono text-lg font-bold text-slate-900">
@@ -932,181 +968,187 @@ export function ExamRoom({
       <div className="mx-auto mt-6 grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-[1fr_280px]">
         <div className="space-y-8">
           {/* Part I */}
-          <section aria-labelledby="part1-heading" className="space-y-4">
-            <div className="rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3">
-              <h2 id="part1-heading" className="text-base font-bold text-blue-950">
-                PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn ({mcqQuestions.length} câu)
-              </h2>
-              <p className="text-xs text-blue-800">
-                Thí sinh trả lời từ câu 1 đến câu {mcqQuestions.length}. Mỗi câu chỉ chọn một phương án.
-              </p>
-            </div>
+          {mcqQuestions.length > 0 && (
+            <section aria-labelledby="part1-heading" className="space-y-4">
+              <div className="rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3">
+                <h2 id="part1-heading" className="text-base font-bold text-blue-950">
+                  PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn ({mcqQuestions.length} câu)
+                </h2>
+                <p className="text-xs text-blue-800">
+                  Thí sinh trả lời từ câu 1 đến câu {mcqQuestions.length}. Mỗi câu chỉ chọn một phương án.
+                </p>
+              </div>
 
-            {mcqQuestions.map((q, i) => (
-              <QuestionCard
-                key={q.id}
-                id={`question-${q.id}`}
-                number={i + 1}
-                lesson={q.lesson}
-                isFlagged={Boolean(flagged[q.id])}
-                onToggleFlag={() => toggleFlag(q.id)}
-              >
-                <div className="text-sm leading-relaxed text-slate-900 sm:text-base">
-                  <MathText text={q.prompt} />
-                </div>
-                {q.diagram && <QuestionDiagram spec={q.diagram} />}
-                <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-                  {(['A', 'B', 'C', 'D'] as OptionKey[]).map((opt) => {
-                    const selected = answers.mcq?.[q.id] === opt;
-                    const inputId = `${q.id}-${opt}`;
-                    return (
-                      <label
-                        key={opt}
-                        htmlFor={inputId}
-                        className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition ${
-                          selected
-                            ? 'border-blue-600 bg-blue-50 text-blue-950 ring-1 ring-blue-600'
-                            : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
-                        }`}
-                      >
-                        <input
-                          id={inputId}
-                          type="radio"
-                          name={`mcq-${q.id}`}
-                          value={opt}
-                          checked={selected}
-                          onChange={() => handleSelectMcq(q.id, opt)}
-                          className="h-4 w-4 accent-blue-600"
-                        />
-                        <span>
-                          <strong className="mr-1.5">{opt}.</strong>
-                          <MathText text={q.options[opt]} />
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </QuestionCard>
-            ))}
-          </section>
+              {mcqQuestions.map((q, i) => (
+                <QuestionCard
+                  key={q.id}
+                  id={`question-${q.id}`}
+                  number={i + 1}
+                  lesson={q.lesson}
+                  isFlagged={Boolean(flagged[q.id])}
+                  onToggleFlag={() => toggleFlag(q.id)}
+                >
+                  <div className="text-sm leading-relaxed text-slate-900 sm:text-base">
+                    <MathText text={q.prompt} />
+                  </div>
+                  {q.diagram && <QuestionDiagram spec={q.diagram} />}
+                  <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                    {(['A', 'B', 'C', 'D'] as OptionKey[]).map((opt) => {
+                      const selected = answers.mcq?.[q.id] === opt;
+                      const inputId = `${q.id}-${opt}`;
+                      return (
+                        <label
+                          key={opt}
+                          htmlFor={inputId}
+                          className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition ${
+                            selected
+                              ? 'border-blue-600 bg-blue-50 text-blue-950 ring-1 ring-blue-600'
+                              : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
+                          }`}
+                        >
+                          <input
+                            id={inputId}
+                            type="radio"
+                            name={`mcq-${q.id}`}
+                            value={opt}
+                            checked={selected}
+                            onChange={() => handleSelectMcq(q.id, opt)}
+                            className="h-4 w-4 accent-blue-600"
+                          />
+                          <span>
+                            <strong className="mr-1.5">{opt}.</strong>
+                            <MathText text={q.options[opt]} />
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </QuestionCard>
+              ))}
+            </section>
+          )}
 
           {/* Part II */}
-          <section aria-labelledby="part2-heading" className="space-y-4">
-            <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 px-4 py-3">
-              <h2 id="part2-heading" className="text-base font-bold text-indigo-950">
-                PHẦN II. Câu trắc nghiệm đúng sai ({tfQuestions.length} câu)
-              </h2>
-              <p className="text-xs text-indigo-800">
-                Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn Đúng hoặc Sai.
-              </p>
-            </div>
+          {tfQuestions.length > 0 && (
+            <section aria-labelledby="part2-heading" className="space-y-4">
+              <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 px-4 py-3">
+                <h2 id="part2-heading" className="text-base font-bold text-indigo-950">
+                  PHẦN II. Câu trắc nghiệm đúng sai ({tfQuestions.length} câu)
+                </h2>
+                <p className="text-xs text-indigo-800">
+                  Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn Đúng hoặc Sai.
+                </p>
+              </div>
 
-            {tfQuestions.map((q, i) => (
-              <QuestionCard
-                key={q.id}
-                id={`question-${q.id}`}
-                number={mcqQuestions.length + i + 1}
-                lesson={q.lesson}
-                isFlagged={Boolean(flagged[q.id])}
-                onToggleFlag={() => toggleFlag(q.id)}
-              >
-                <div className="text-sm leading-relaxed text-slate-900 sm:text-base">
-                  <MathText text={q.prompt} />
-                </div>
-                {q.diagram && <QuestionDiagram spec={q.diagram} />}
-                <div className="mt-4 space-y-2.5">
-                  {q.statements.map((stmt) => {
-                    const current = answers.tf?.[q.id]?.[stmt.id];
-                    return (
-                      <div
-                        key={stmt.id}
-                        className="flex flex-col justify-between gap-2.5 rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:flex-row sm:items-center"
-                      >
-                        <div className="text-sm text-slate-900">
-                          <strong className="mr-2">{stmt.id})</strong>
-                          <MathText text={stmt.text} />
+              {tfQuestions.map((q, i) => (
+                <QuestionCard
+                  key={q.id}
+                  id={`question-${q.id}`}
+                  number={mcqQuestions.length + i + 1}
+                  lesson={q.lesson}
+                  isFlagged={Boolean(flagged[q.id])}
+                  onToggleFlag={() => toggleFlag(q.id)}
+                >
+                  <div className="text-sm leading-relaxed text-slate-900 sm:text-base">
+                    <MathText text={q.prompt} />
+                  </div>
+                  {q.diagram && <QuestionDiagram spec={q.diagram} />}
+                  <div className="mt-4 space-y-2.5">
+                    {q.statements.map((stmt) => {
+                      const current = answers.tf?.[q.id]?.[stmt.id];
+                      return (
+                        <div
+                          key={stmt.id}
+                          className="flex flex-col justify-between gap-2.5 rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:flex-row sm:items-center"
+                        >
+                          <div className="text-sm text-slate-900">
+                            <strong className="mr-2">{stmt.id})</strong>
+                            <MathText text={stmt.text} />
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleSelectTf(q.id, stmt.id, true)}
+                              aria-pressed={current === true}
+                              className={`min-h-10 min-w-[74px] rounded-lg px-3 text-xs font-semibold transition ${
+                                current === true
+                                  ? 'bg-emerald-600 text-white shadow-sm'
+                                  : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                              }`}
+                            >
+                              Đúng
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleSelectTf(q.id, stmt.id, false)}
+                              aria-pressed={current === false}
+                              className={`min-h-10 min-w-[74px] rounded-lg px-3 text-xs font-semibold transition ${
+                                current === false
+                                  ? 'bg-rose-600 text-white shadow-sm'
+                                  : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                              }`}
+                            >
+                              Sai
+                            </button>
+                          </div>
                         </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleSelectTf(q.id, stmt.id, true)}
-                            aria-pressed={current === true}
-                            className={`min-h-10 min-w-[74px] rounded-lg px-3 text-xs font-semibold transition ${
-                              current === true
-                                ? 'bg-emerald-600 text-white shadow-sm'
-                                : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
-                            }`}
-                          >
-                            Đúng
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleSelectTf(q.id, stmt.id, false)}
-                            aria-pressed={current === false}
-                            className={`min-h-10 min-w-[74px] rounded-lg px-3 text-xs font-semibold transition ${
-                              current === false
-                                ? 'bg-rose-600 text-white shadow-sm'
-                                : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
-                            }`}
-                          >
-                            Sai
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </QuestionCard>
-            ))}
-          </section>
+                      );
+                    })}
+                  </div>
+                </QuestionCard>
+              ))}
+            </section>
+          )}
 
           {/* Part III */}
-          <section aria-labelledby="part3-heading" className="space-y-4">
-            <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3">
-              <h2 id="part3-heading" className="text-base font-bold text-amber-950">
-                PHẦN III. Câu trắc nghiệm trả lời ngắn ({shortQuestions.length} câu)
-              </h2>
-              <p className="text-xs text-amber-900">
-                Điền đáp số bằng số (hỗ trợ cả dấu phẩy như <code>2,5</code> hoặc dấu chấm như{' '}
-                <code>2.5</code>). Không cần ghi đơn vị vào ô đáp án.
-              </p>
-            </div>
+          {shortQuestions.length > 0 && (
+            <section aria-labelledby="part3-heading" className="space-y-4">
+              <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3">
+                <h2 id="part3-heading" className="text-base font-bold text-amber-950">
+                  PHẦN III. Câu trắc nghiệm trả lời ngắn ({shortQuestions.length} câu)
+                </h2>
+                <p className="text-xs text-amber-900">
+                  Điền đáp số bằng số (hỗ trợ cả dấu phẩy như <code>2,5</code> hoặc dấu chấm như{' '}
+                  <code>2.5</code>). Không cần ghi đơn vị vào ô đáp án.
+                </p>
+              </div>
 
-            {shortQuestions.map((q, i) => (
-              <QuestionCard
-                key={q.id}
-                id={`question-${q.id}`}
-                number={mcqQuestions.length + tfQuestions.length + i + 1}
-                lesson={q.lesson}
-                isFlagged={Boolean(flagged[q.id])}
-                onToggleFlag={() => toggleFlag(q.id)}
-              >
-                <div className="text-sm leading-relaxed text-slate-900 sm:text-base">
-                  <MathText text={q.prompt} />
-                </div>
-                {q.diagram && <QuestionDiagram spec={q.diagram} />}
-                <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                  <label
-                    htmlFor={`short-${q.id}`}
-                    className="text-xs font-semibold text-slate-700"
-                  >
-                    Đáp số của bạn:
-                  </label>
-                  <input
-                    id={`short-${q.id}`}
-                    type="text"
-                    inputMode="decimal"
-                    maxLength={24}
-                    value={answers.short?.[q.id] ?? ''}
-                    onChange={(e) => handleChangeShort(q.id, e.target.value)}
-                    placeholder="Nhập số..."
-                    className="min-h-12 w-48 rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-base text-slate-900"
-                  />
-                  {q.unit && <span className="text-sm text-slate-500">({q.unit})</span>}
-                </div>
-              </QuestionCard>
-            ))}
-          </section>
+              {shortQuestions.map((q, i) => (
+                <QuestionCard
+                  key={q.id}
+                  id={`question-${q.id}`}
+                  number={mcqQuestions.length + tfQuestions.length + i + 1}
+                  lesson={q.lesson}
+                  isFlagged={Boolean(flagged[q.id])}
+                  onToggleFlag={() => toggleFlag(q.id)}
+                >
+                  <div className="text-sm leading-relaxed text-slate-900 sm:text-base">
+                    <MathText text={q.prompt} />
+                  </div>
+                  {q.diagram && <QuestionDiagram spec={q.diagram} />}
+                  <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                    <label
+                      htmlFor={`short-${q.id}`}
+                      className="text-xs font-semibold text-slate-700"
+                    >
+                      Đáp số của bạn:
+                    </label>
+                    <input
+                      id={`short-${q.id}`}
+                      type="text"
+                      inputMode="decimal"
+                      maxLength={24}
+                      value={answers.short?.[q.id] ?? ''}
+                      onChange={(e) => handleChangeShort(q.id, e.target.value)}
+                      placeholder="Nhập số..."
+                      className="min-h-12 w-48 rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-base text-slate-900"
+                    />
+                    {q.unit && <span className="text-sm text-slate-500">({q.unit})</span>}
+                  </div>
+                </QuestionCard>
+              ))}
+            </section>
+          )}
         </div>
 
         {/* Sticky Sidebar Navigator */}
