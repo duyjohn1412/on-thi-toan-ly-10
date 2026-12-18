@@ -274,7 +274,7 @@ const TOAN_GK1_NGO_QUYEN_2001: Exam = {
       options: ['$120^\\circ$', '$45^\\circ$', '$30^\\circ$', '$60^\\circ$'],
       correct: 'B',
       explanation:
-        'Theo định lí sin: $AC=2R\\sin B$, suy ra $\\sin B=\\dfrac{\\sqrt{6}}{2\\sqrt{3}}=\\dfrac{\\sqrt{2}}{2}$. Do đó $B=45^\\circ$ (theo đáp án của đề).',
+        'Theo định lí sin: $AC=2R\\sin B$, suy ra $\\sin B=\\dfrac{\\sqrt{6}}{2\\sqrt{3}}=\\dfrac{\\sqrt{2}}{2}$. Do $0^\\circ<B<180^\\circ$ nên $B=45^\\circ$ hoặc $B=135^\\circ$; đối chiếu các phương án chỉ có $45^\\circ$ thỏa mãn (không có $135^\\circ$), chọn B.',
     }),
     tf({
       id: 'toan-gk1-ngoquyen-2026-2001-tf1',
@@ -508,7 +508,7 @@ const TOAN_CK1_NGUYEN_TRAI_1001: Exam = {
       options: ['$152$', '$152,7$', '$152,6$', '$153$'],
       correct: 'B',
       explanation:
-        'Với độ chính xác $0,05$ m, quy tròn đến hàng phần chục: $152,65\\approx 152,7$.',
+        'Quy tắc làm tròn: độ chính xác $d=0,05<0,1$ nên phải quy tròn đến hàng phần chục (hàng cao nhất mà sai số làm tròn không vượt quá $0,05$). Chữ số hàng phần trăm là $5$ nên tăng chữ số hàng phần chục: $152,65\\approx 152,7$.',
     }),
     mq({
       id: 'toan-ck1-nguyentrai-2025-1001-q9',
@@ -781,7 +781,7 @@ const TOAN_CK1_NGUYEN_TRAI_1002: Exam = {
       options: ['$19,4$', '$19,3$', '$19,39$', '$20$'],
       correct: 'A',
       explanation:
-        'Theo đáp án của đề, số quy tròn của $19,385$ là $19,4$ (quy tròn đến hàng phần chục).',
+        'Độ chính xác $d=0,01<0,1$ nên phải quy tròn đến hàng phần chục. Chữ số hàng phần trăm là $8\\ge 5$ nên tăng chữ số hàng phần chục: $19,385\\approx 19,4$.',
     }),
     mq({
       id: 'toan-ck1-nguyentrai-2025-1002-q10',
@@ -901,7 +901,7 @@ const TOAN_CK1_NGUYEN_TRAI_1002: Exam = {
       value: 300,
       unit: 'm',
       explanation:
-        'Lấy $B\'$ đối xứng với $B$ qua bờ sông. Chọn $O(0;0)$, $A(0;300)$, $B\'(700;-400)$. Đường thẳng $AB\'$ cắt trục hoành tại $M$; phương trình $AB\'$ cho $y=300-\\dfrac{700}{700}x$? Tính trực tiếp: $M$ chia $OP$ theo tỉ lệ $\\dfrac{OA}{OA+BP}=\\dfrac{300}{700}$, nên $OM=300$ m.',
+        'Chọn hệ trục $Oxy$ với bờ sông là trục $Ox$: $O(0;0)$, $A(0;300)$, $B(700;400)$. Lấy $B\'(700;-400)$ đối xứng với $B$ qua $Ox$; khi đó $MA+MB=MA+MB\'\\ge AB\'$, dấu bằng khi $A,M,B\'$ thẳng hàng. Đường thẳng $AB\'$ qua $A(0;300)$ và $B\'(700;-400)$ có hệ số góc $\\dfrac{-400-300}{700}=-1$, nên phương trình $y=300-x$. Cho $y=0$ được $x=300$. Vậy $OM=300$ m (và $M$ nằm trong đoạn $OP$ vì $0\\le 300\\le 700$).',
     }),
     sh({
       id: 'toan-ck1-nguyentrai-2025-1002-s4',
@@ -1021,7 +1021,7 @@ const TOAN_CK1_KIEN_AN_101: Exam = {
       options: ['$3$', '$4$', '$2$', '$1$'],
       correct: 'A',
       explanation:
-        'Theo hướng dẫn chấm của đề, có $3$ vectơ thỏa mãn: các vectơ nằm trên cạnh $AB$ hoặc cạnh $CD$ và cùng phương với $\\overrightarrow{AB}$ (không kể vectơ $\\vec{0}$).',
+        'Không kể vectơ $\\overrightarrow{AB}$ đã cho và $\\vec{0}$, các vectơ có điểm đầu, điểm cuối là đỉnh của hình bình hành và cùng phương với $\\overrightarrow{AB}$ là $\\overrightarrow{BA}$, $\\overrightarrow{CD}$, $\\overrightarrow{DC}$, gồm $3$ vectơ.',
     }),
     mq({
       id: 'toan-ck1-kienan-2025-101-q7',
@@ -1257,10 +1257,10 @@ const LY_GK1_TRAN_CAO_VAN_0102: Exam = {
       lesson: 'Bài 8. Chuyển động biến đổi. Gia tốc',
       difficulty: 'nhan-biet',
       prompt: 'Trong hệ đơn vị SI, đơn vị của gia tốc là',
-      options: ['km/h', '$\\text{m}\\cdot\\text{s}^{-2}$', '$\\text{m/s}^2$', 'm/s'],
+      options: ['km/h', '$\\text{m}\\cdot\\text{s}^{2}$', '$\\text{m/s}^2$', 'm/s'],
       correct: 'C',
       explanation:
-        'Gia tốc $a=\\dfrac{\\Delta v}{\\Delta t}$ nên đơn vị trong hệ SI là $\\text{m/s}^2$.',
+        'Gia tốc $a=\\dfrac{\\Delta v}{\\Delta t}$ nên đơn vị trong hệ SI là $\\text{m/s}^2$ (tức $\\text{m}\\cdot\\text{s}^{-2}$; phương án B ghi sai số mũ dương $\\text{m}\\cdot\\text{s}^{2}$).',
     }),
     mq({
       id: 'ly-gk1-trancaovan-2026-0102-q4',

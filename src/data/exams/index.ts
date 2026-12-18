@@ -6,11 +6,13 @@ import { LY_CK1_BANK_QUESTIONS } from './ly-ck1-bank';
 import { LY_CK1_DIVERSE_EXAMS } from './ly-ck1-diverse';
 import { LY_CK1_EXTRA_EXAMS } from './ly-ck1-extra';
 import { LY_CK1_VISUAL_EXAMS } from './ly-ck1-visual';
+import { LY_CK1_TRAPS_EXAMS } from './ly-ck1-traps';
 import { LY_GK1_EXAMS } from './ly-gk1';
 import { LY_GK1_BANK_QUESTIONS } from './ly-gk1-bank';
 import { LY_GK1_DIVERSE_EXAMS } from './ly-gk1-diverse';
 import { LY_GK1_EXTRA_EXAMS } from './ly-gk1-extra';
 import { LY_GK1_VISUAL_EXAMS } from './ly-gk1-visual';
+import { LY_GK1_TRAPS_EXAMS } from './ly-gk1-traps';
 import { REAL_EXAMS } from './real-exams';
 import { pickDiverseQuestions } from './skeleton';
 import { TOAN_CK1_EXAMS } from './toan-ck1';
@@ -18,11 +20,13 @@ import { TOAN_CK1_BANK_QUESTIONS } from './toan-ck1-bank';
 import { TOAN_CK1_DIVERSE_EXAMS } from './toan-ck1-diverse';
 import { TOAN_CK1_EXTRA_EXAMS } from './toan-ck1-extra';
 import { TOAN_CK1_VISUAL_EXAMS } from './toan-ck1-visual';
+import { TOAN_CK1_TRAPS_EXAMS } from './toan-ck1-traps';
 import { TOAN_GK1_EXAMS } from './toan-gk1';
 import { TOAN_GK1_BANK_QUESTIONS } from './toan-gk1-bank';
 import { TOAN_GK1_DIVERSE_EXAMS } from './toan-gk1-diverse';
 import { TOAN_GK1_EXTRA_EXAMS } from './toan-gk1-extra';
 import { TOAN_GK1_VISUAL_EXAMS } from './toan-gk1-visual';
+import { TOAN_GK1_TRAPS_EXAMS } from './toan-gk1-traps';
 
 const toanGk1 = composeDiverseCategoryExams({
   baseExams: [
@@ -30,6 +34,7 @@ const toanGk1 = composeDiverseCategoryExams({
     ...TOAN_GK1_EXTRA_EXAMS,
     ...TOAN_GK1_DIVERSE_EXAMS,
     ...TOAN_GK1_VISUAL_EXAMS,
+    ...TOAN_GK1_TRAPS_EXAMS,
   ],
   extraQuestions: TOAN_GK1_BANK_QUESTIONS,
   seed: 101,
@@ -41,6 +46,7 @@ const toanCk1 = composeDiverseCategoryExams({
     ...TOAN_CK1_EXTRA_EXAMS,
     ...TOAN_CK1_DIVERSE_EXAMS,
     ...TOAN_CK1_VISUAL_EXAMS,
+    ...TOAN_CK1_TRAPS_EXAMS,
   ],
   extraQuestions: TOAN_CK1_BANK_QUESTIONS,
   seed: 202,
@@ -52,6 +58,7 @@ const lyGk1 = composeDiverseCategoryExams({
     ...LY_GK1_EXTRA_EXAMS,
     ...LY_GK1_DIVERSE_EXAMS,
     ...LY_GK1_VISUAL_EXAMS,
+    ...LY_GK1_TRAPS_EXAMS,
   ],
   extraQuestions: LY_GK1_BANK_QUESTIONS,
   seed: 303,
@@ -63,6 +70,7 @@ const lyCk1 = composeDiverseCategoryExams({
     ...LY_CK1_EXTRA_EXAMS,
     ...LY_CK1_DIVERSE_EXAMS,
     ...LY_CK1_VISUAL_EXAMS,
+    ...LY_CK1_TRAPS_EXAMS,
   ],
   extraQuestions: LY_CK1_BANK_QUESTIONS,
   seed: 404,
